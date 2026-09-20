@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56"><stop stop-color="#b39cff"/><stop offset="1" stop-color="#6a4fd6"/></linearGradient>
+    <linearGradient id="p" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ffd166"/><stop offset="1" stop-color="#f0962a"/></linearGradient>
+  </defs>
+  <rect x="8" y="10" width="48" height="46" rx="8" fill="#0b1220" opacity=".18"/>
+  <rect x="8" y="8" width="48" height="46" rx="8" fill="url(#g)"/>
+  <path d="M16 8h32a8 8 0 0 1 8 8v1H8v-1a8 8 0 0 1 8-8z" fill="#fff" opacity=".25"/>
+  <path d="M18 21h22M18 31h16M18 41h10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+  <g transform="translate(36 50) rotate(45)">
+    <path d="M-4.5 -34h9v26h-9z" fill="#0b1220" opacity=".18" transform="translate(1.5 1)"/>
+    <rect x="-4.5" y="-34" width="9" height="26" rx="2.5" fill="url(#p)"/>
+    <rect x="-4.5" y="-12" width="9" height="3" fill="#fff" opacity=".6"/>
+    <path d="M-4.5 -8h9L0 0z" fill="#ead2b0"/>
+    <path d="M-1.7 -3.2h3.4L0 0z" fill="#3a2a7a"/>
+  </g>
+</svg>

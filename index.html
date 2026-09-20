@@ -3,446 +3,1144 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Versadesk 雲桌面運算平台</title>
-    <meta name="description" content="Versadesk 雲桌面運算平台，以 Container 為核心，透過 Playbook 工作流程與 Subdomain Proxy，在網頁上提供類桌面的多視窗操作體驗。" />
-    <link rel="icon" type="image/x-icon" href="./assets/LOGO.ico" />
-    <link rel="icon" type="image/png" href="./assets/LOGO.png" />
-    <link rel="apple-touch-icon" href="./assets/LOGO.png" />
+    <meta name="color-scheme" content="dark" />
+    <title>VersaDesk Lite｜私有部署的容器運算平台</title>
+    <meta
+      name="description"
+      content="VersaDesk Lite 安裝在企業自有的伺服器上，將 AI 訓練、資料處理、Web 服務等容器工作負載集中管理。透過工作單定義任務、由派送器送往 Docker 執行，服務啟動後即可在瀏覽器桌面中以獨立視窗操作，資料全程留在企業內部。"
+    />
+    <link rel="icon" type="image/x-icon" href="./assets/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/app-icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
     <link rel="stylesheet" href="./styles.css" />
+    <!-- Scripts hide the reveal targets; with scripting off nothing may stay invisible. -->
+    <noscript>
+      <style>
+        .reveal { opacity: 1 !important; transform: none !important; }
+      </style>
+    </noscript>
   </head>
   <body>
-    <div id="networkCanvas" class="bg-canvas"></div>
-    <div class="glow-overlay"></div>
-    <div class="grid-overlay"></div>
+    <a class="skip-link" href="#main" data-i18n="nav.skip">跳至主要內容</a>
+    <div class="page-bg" aria-hidden="true"></div>
 
-    <nav class="main-nav">
-      <div class="nav-container">
-        <a href="#home" class="logo entrance-anim fade-down" aria-label="Versadesk 首頁">
-          <img class="logo-mark" src="./assets/LOGO.png" alt="" aria-hidden="true" />
-          <img class="logo-wordmark" src="./assets/Title_LOGO.png" alt="Versadesk" />
-          <span class="logo-version">v2.0</span>
+    <!--
+      Glyph sprite. THIS INLINE BLOCK IS WHAT SHIPS — it is the only copy in the served
+      folder. Chromium never implemented external references in <use> (crbug 109212), so
+      `<use href="./assets/lite-glyphs.svg#id">` would draw nothing in the browser this
+      page is accepted in; inlining also keeps the per-symbol gradients resolvable and
+      the whole folder offline-droppable.
+      The editable copy lives OUTSIDE the shipped folder, at tools/brand/src/lite-glyphs.svg
+      (it is a source asset, not a runtime one) — edit there, then paste the symbols back here.
+    -->
+    <svg class="glyph-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  
+
+    <symbol id="flow-runbook" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="lg-flow-runbook" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56">
+          <stop stop-color="#b39cff"/><stop offset="1" stop-color="#6a4fd6"/>
+        </linearGradient>
+      </defs>
+      <rect x="10" y="8" width="44" height="48" rx="8" fill="#0b1220" opacity=".18" transform="translate(0 2)"/>
+      <rect x="10" y="8" width="44" height="48" rx="8" fill="url(#lg-flow-runbook)"/>
+      <path d="M18 8h28a8 8 0 0 1 8 8v1H10v-1a8 8 0 0 1 8-8z" fill="#fff" opacity=".3"/>
+      <circle cx="20" cy="26" r="3" fill="#fff"/>
+      <circle cx="20" cy="37" r="3" fill="#fff"/>
+      <path d="M16.5 47.5l3 3 5.5-6.5" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M28 26h17M28 37h17M30 48h15" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>
+    </symbol>
+
+    <symbol id="flow-dispatcher" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="lg-flow-dispatcher" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56">
+          <stop stop-color="#8f93ff"/><stop offset="1" stop-color="#4a4fd9"/>
+        </linearGradient>
+      </defs>
+      <g fill="#0b1220" opacity=".18" transform="translate(0 2)">
+        <rect x="22" y="8" width="7" height="18" rx="3.5"/>
+        <rect x="35" y="8" width="7" height="18" rx="3.5"/>
+        <path d="M28 43h8v9a4 4 0 0 1-8 0z"/>
+        <rect x="12" y="22" width="40" height="22" rx="7"/>
+      </g>
+      <rect x="22" y="8" width="7" height="18" rx="3.5" fill="url(#lg-flow-dispatcher)"/>
+      <rect x="35" y="8" width="7" height="18" rx="3.5" fill="url(#lg-flow-dispatcher)"/>
+      <path d="M28 43h8v9a4 4 0 0 1-8 0z" fill="url(#lg-flow-dispatcher)"/>
+      <rect x="12" y="22" width="40" height="22" rx="7" fill="url(#lg-flow-dispatcher)"/>
+      <path d="M19 22h26a7 7 0 0 1 7 7v1H12v-1a7 7 0 0 1 7-7z" fill="#fff" opacity=".28"/>
+      <path d="M22 36h20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    </symbol>
+
+    <symbol id="flow-container" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="lg-flow-container" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56">
+          <stop stop-color="#5fd9c4"/><stop offset="1" stop-color="#1f8a7d"/>
+        </linearGradient>
+      </defs>
+      <g fill="#0b1220" opacity=".18" transform="translate(0 2)">
+        <rect x="6" y="12" width="48" height="32" rx="7"/>
+        <rect x="34" y="34" width="24" height="24" rx="6"/>
+      </g>
+      <rect x="6" y="12" width="48" height="32" rx="7" fill="url(#lg-flow-container)"/>
+      <path d="M13 12h34a7 7 0 0 1 7 7v1H6v-1a7 7 0 0 1 7-7z" fill="#fff" opacity=".3"/>
+      <path d="M17 23v14M27 23v14M37 23v14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>
+      <rect x="34" y="34" width="24" height="24" rx="6" fill="#fff"/>
+      <path d="M42 34v4.5M50 34v4.5M42 53.5v4.5M50 53.5v4.5M34 42h4.5M34 50h4.5M53.5 42h4.5M53.5 50h4.5" fill="none" stroke="#1f8a7d" stroke-width="3" stroke-linecap="round"/>
+      <rect x="40" y="40" width="12" height="12" rx="3" fill="#1f8a7d"/>
+    </symbol>
+
+    <symbol id="flow-window" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="lg-flow-window" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56">
+          <stop stop-color="#6fc9f7"/><stop offset="1" stop-color="#2a8fd2"/>
+        </linearGradient>
+      </defs>
+      <rect x="6" y="10" width="52" height="44" rx="7" fill="#0b1220" opacity=".18" transform="translate(0 2)"/>
+      <rect x="6" y="10" width="52" height="44" rx="7" fill="url(#lg-flow-window)"/>
+      <path d="M13 10h38a7 7 0 0 1 7 7v6H6v-6a7 7 0 0 1 7-7z" fill="#fff" opacity=".3"/>
+      <circle cx="15" cy="16.5" r="2.4" fill="#fff"/>
+      <circle cx="23" cy="16.5" r="2.4" fill="#fff"/>
+      <circle cx="31" cy="16.5" r="2.4" fill="#fff"/>
+      <rect x="14" y="31" width="36" height="12" rx="6" fill="#fff"/>
+      <circle cx="21" cy="37" r="2.6" fill="#2a8fd2"/>
+      <path d="M27.5 37h15" fill="none" stroke="#2a8fd2" stroke-width="3.5" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="feat-desktop" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="lg-feat-desktop-a" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56">
+          <stop stop-color="#c3d2e8"/><stop offset="1" stop-color="#7d92b2"/>
+        </linearGradient>
+        <linearGradient id="lg-feat-desktop-b" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56">
+          <stop stop-color="#9db3d3"/><stop offset="1" stop-color="#4b6386"/>
+        </linearGradient>
+      </defs>
+      <g fill="#0b1220" opacity=".18" transform="translate(0 2)">
+        <rect x="6" y="8" width="36" height="26" rx="6"/>
+        <rect x="22" y="20" width="36" height="26" rx="6"/>
+        <rect x="6" y="50" width="52" height="10" rx="5"/>
+      </g>
+      <rect x="6" y="8" width="36" height="26" rx="6" fill="url(#lg-feat-desktop-a)"/>
+      <path d="M12 8h24a6 6 0 0 1 6 6v2H6v-2a6 6 0 0 1 6-6z" fill="#fff" opacity=".3"/>
+      <rect x="22" y="20" width="36" height="26" rx="6" fill="url(#lg-feat-desktop-b)"/>
+      <path d="M28 20h24a6 6 0 0 1 6 6v2H22v-2a6 6 0 0 1 6-6z" fill="#fff" opacity=".3"/>
+      <path d="M28 33h18M28 40h11" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>
+      <rect x="6" y="50" width="52" height="10" rx="5" fill="url(#lg-feat-desktop-b)"/>
+      <circle cx="13" cy="55" r="3" fill="#fff"/>
+      <path d="M22 55h10M38 55h10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".75"/>
+    </symbol>
+
+    <symbol id="feat-gpu" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="lg-feat-gpu" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56">
+          <stop stop-color="#6d97ff"/><stop offset="1" stop-color="#2b50c4"/>
+        </linearGradient>
+      </defs>
+      <g opacity=".18" transform="translate(0 2)">
+        <path d="M22 8v8M32 8v8M42 8v8M22 48v8M32 48v8M42 48v8M8 22h8M8 32h8M8 42h8M48 22h8M48 32h8M48 42h8" fill="none" stroke="#0b1220" stroke-width="4.5" stroke-linecap="round"/>
+        <rect x="14" y="14" width="36" height="36" rx="8" fill="#0b1220"/>
+      </g>
+      <path d="M22 8v8M32 8v8M42 8v8M22 48v8M32 48v8M42 48v8M8 22h8M8 32h8M8 42h8M48 22h8M48 32h8M48 42h8" fill="none" stroke="#9fb6ff" stroke-width="4.5" stroke-linecap="round"/>
+      <rect x="14" y="14" width="36" height="36" rx="8" fill="url(#lg-feat-gpu)"/>
+      <path d="M20 14h24a6 6 0 0 1 6 6v1H14v-1a6 6 0 0 1 6-6z" fill="#fff" opacity=".28"/>
+      <path d="M22 39a10 10 0 0 1 20 0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M32 39l7-6" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="feat-lock" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="lg-feat-lock" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56">
+          <stop stop-color="#ffd76a"/><stop offset="1" stop-color="#f4a52d"/>
+        </linearGradient>
+      </defs>
+      <g opacity=".18" transform="translate(0 2)">
+        <path d="M22 30v-8a10 10 0 0 1 20 0v8" fill="none" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/>
+        <rect x="13" y="28" width="38" height="28" rx="8" fill="#0b1220"/>
+      </g>
+      <path d="M22 30v-8a10 10 0 0 1 20 0v8" fill="none" stroke="url(#lg-feat-lock)" stroke-width="7" stroke-linecap="round"/>
+      <rect x="13" y="28" width="38" height="28" rx="8" fill="url(#lg-feat-lock)"/>
+      <path d="M21 28h22a8 8 0 0 1 8 8v1H13v-1a8 8 0 0 1 8-8z" fill="#fff" opacity=".3"/>
+      <circle cx="32" cy="40" r="4.5" fill="#fff"/>
+      <path d="M32 43.5v5.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="sc-ai" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="lg-sc-ai" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56">
+          <stop stop-color="#b39cff"/><stop offset="1" stop-color="#6a4fd6"/>
+        </linearGradient>
+      </defs>
+      <g fill="#0b1220" opacity=".18" transform="translate(0 2)">
+        <rect x="22" y="22" width="20" height="20" rx="5"/>
+        <circle cx="12" cy="12" r="6"/><circle cx="52" cy="12" r="6"/>
+        <circle cx="12" cy="52" r="6"/><circle cx="52" cy="52" r="6"/>
+      </g>
+      <path d="M15 15l9 9M49 15l-9 9M15 49l9-9M49 49l-9-9" fill="none" stroke="url(#lg-sc-ai)" stroke-width="4" stroke-linecap="round"/>
+      <rect x="22" y="22" width="20" height="20" rx="5" fill="url(#lg-sc-ai)"/>
+      <circle cx="12" cy="12" r="6" fill="url(#lg-sc-ai)"/>
+      <circle cx="52" cy="12" r="6" fill="url(#lg-sc-ai)"/>
+      <circle cx="12" cy="52" r="6" fill="url(#lg-sc-ai)"/>
+      <circle cx="52" cy="52" r="6" fill="url(#lg-sc-ai)"/>
+      <path d="M27 22h10a5 5 0 0 1 5 5v1H22v-1a5 5 0 0 1 5-5z" fill="#fff" opacity=".28"/>
+      <rect x="27" y="27" width="10" height="10" rx="2.5" fill="#fff"/>
+    </symbol>
+
+    <symbol id="sc-edu" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="lg-sc-edu" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56">
+          <stop stop-color="#ffd76a"/><stop offset="1" stop-color="#f4a52d"/>
+        </linearGradient>
+        <linearGradient id="lg-sc-edu-b" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56">
+          <stop stop-color="#f0b845"/><stop offset="1" stop-color="#d9811a"/>
+        </linearGradient>
+      </defs>
+      <g fill="#0b1220" opacity=".18" transform="translate(0 2)">
+        <path d="M32 12l28 13-28 13L4 25z"/>
+        <path d="M17 29v12c0 5 7 9 15 9s15-4 15-9V29l-15 7z"/>
+      </g>
+      <path d="M17 29v12c0 5 7 9 15 9s15-4 15-9V29l-15 7z" fill="url(#lg-sc-edu-b)"/>
+      <path d="M32 12l28 13-28 13L4 25z" fill="url(#lg-sc-edu)"/>
+      <path d="M32 12l28 13-14 6.5L32 25z" fill="#fff" opacity=".24"/>
+      <path d="M54 28.5v11" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="54" cy="43.5" r="3.5" fill="#fff"/>
+    </symbol>
+
+    <symbol id="sc-corp" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="lg-sc-corp" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56">
+          <stop stop-color="#b6c6dd"/><stop offset="1" stop-color="#5b7391"/>
+        </linearGradient>
+        <linearGradient id="lg-sc-corp-b" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56">
+          <stop stop-color="#8ba0be"/><stop offset="1" stop-color="#3f5473"/>
+        </linearGradient>
+      </defs>
+      <g fill="#0b1220" opacity=".18" transform="translate(0 2)">
+        <rect x="10" y="8" width="28" height="48" rx="5"/>
+        <rect x="38" y="26" width="16" height="30" rx="5"/>
+      </g>
+      <rect x="38" y="26" width="16" height="30" rx="5" fill="url(#lg-sc-corp-b)"/>
+      <rect x="10" y="8" width="28" height="48" rx="5" fill="url(#lg-sc-corp)"/>
+      <path d="M15 8h18a5 5 0 0 1 5 5v2H10v-2a5 5 0 0 1 5-5z" fill="#fff" opacity=".3"/>
+      <g fill="#fff" opacity=".92">
+        <rect x="15" y="20" width="7" height="6" rx="1.5"/>
+        <rect x="26" y="20" width="7" height="6" rx="1.5"/>
+        <rect x="15" y="31" width="7" height="6" rx="1.5"/>
+        <rect x="26" y="31" width="7" height="6" rx="1.5"/>
+        <rect x="42" y="34" width="8" height="6" rx="1.5"/>
+        <rect x="42" y="45" width="8" height="6" rx="1.5"/>
+        <rect x="20" y="45" width="8" height="11" rx="2"/>
+      </g>
+    </symbol>
+
+    <symbol id="sc-media" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="lg-sc-media" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56">
+          <stop stop-color="#ff9fbd"/><stop offset="1" stop-color="#d9487a"/>
+        </linearGradient>
+      </defs>
+      <rect x="4" y="20" width="56" height="26" rx="13" fill="#0b1220" opacity=".18" transform="translate(0 2)"/>
+      <rect x="4" y="20" width="56" height="26" rx="13" fill="url(#lg-sc-media)"/>
+      <path d="M17 20h30a13 13 0 0 1 12.6 10H4.4A13 13 0 0 1 17 20z" fill="#fff" opacity=".24"/>
+      <path d="M15 33h11M20.5 27.5v11" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="43" cy="28.5" r="3.6" fill="#fff"/>
+      <circle cx="50" cy="37" r="3.6" fill="#fff"/>
+    </symbol>
+
+    <symbol id="mode-desktop" viewBox="0 0 160 100">
+      <defs>
+        <linearGradient id="lg-mode-desktop" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="100">
+          <stop stop-color="#181d25"/><stop offset="1" stop-color="#0c1015"/>
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="158" height="98" rx="9" fill="url(#lg-mode-desktop)" stroke="#fff" stroke-opacity=".1"/>
+      <rect x="12" y="12" width="76" height="52" rx="5" fill="#232933" stroke="#fff" stroke-opacity=".08"/>
+      <path d="M17 12h66a5 5 0 0 1 5 5v5H12v-5a5 5 0 0 1 5-5z" fill="#2c333e"/>
+      <circle cx="19" cy="17" r="2" fill="#34b3a0"/>
+      <circle cx="26" cy="17" r="2" fill="#4a525e"/>
+      <rect x="18" y="31" width="46" height="4" rx="2" fill="#39424f"/>
+      <rect x="18" y="41" width="62" height="4" rx="2" fill="#39424f"/>
+      <rect x="18" y="51" width="34" height="4" rx="2" fill="#39424f"/>
+      <rect x="62" y="30" width="86" height="52" rx="5" fill="#262d38" stroke="#fff" stroke-opacity=".12"/>
+      <path d="M67 30h76a5 5 0 0 1 5 5v5H62v-5a5 5 0 0 1 5-5z" fill="#323a47"/>
+      <circle cx="69" cy="35" r="2" fill="#34b3a0"/>
+      <circle cx="76" cy="35" r="2" fill="#4a525e"/>
+      <path d="M70 72l14-12 12 8 14-18 12 11 14-15" fill="none" stroke="#34b3a0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="8" y="86" width="144" height="9" rx="4" fill="#1a1e25" stroke="#fff" stroke-opacity=".08"/>
+      <rect x="13" y="88.5" width="12" height="4" rx="2" fill="#34b3a0"/>
+      <rect x="29" y="88.5" width="18" height="4" rx="2" fill="#3b4553"/>
+      <rect x="51" y="88.5" width="18" height="4" rx="2" fill="#3b4553"/>
+      <rect x="73" y="88.5" width="18" height="4" rx="2" fill="#2f3742"/>
+    </symbol>
+
+    <symbol id="mode-web" viewBox="0 0 160 100">
+      <defs>
+        <linearGradient id="lg-mode-web" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="100">
+          <stop stop-color="#181d25"/><stop offset="1" stop-color="#0c1015"/>
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="158" height="98" rx="9" fill="url(#lg-mode-web)" stroke="#fff" stroke-opacity=".1"/>
+      <rect x="8" y="8" width="144" height="17" rx="5" fill="#1a1e25" stroke="#fff" stroke-opacity=".08"/>
+      <rect x="14" y="12" width="9" height="9" rx="2.5" fill="#34b3a0"/>
+      <rect x="30" y="14.5" width="20" height="4" rx="2" fill="#4a525e"/>
+      <rect x="56" y="14.5" width="16" height="4" rx="2" fill="#39424f"/>
+      <rect x="78" y="14.5" width="16" height="4" rx="2" fill="#39424f"/>
+      <circle cx="143" cy="16.5" r="4.5" fill="#39424f"/>
+      <rect x="10" y="32" width="16" height="3.5" rx="1.75" fill="#4a525e"/>
+      <path d="M30 30.5l3 6.5" stroke="#39424f" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="37" y="32" width="22" height="3.5" rx="1.75" fill="#4a525e"/>
+      <path d="M63 30.5l3 6.5" stroke="#39424f" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="70" y="32" width="14" height="3.5" rx="1.75" fill="#34b3a0"/>
+      <rect x="8" y="44" width="144" height="15" rx="4" fill="#1a1e25" stroke="#fff" stroke-opacity=".07"/>
+      <circle cx="19" cy="51.5" r="3.2" fill="#34b3a0"/>
+      <rect x="28" y="49.5" width="58" height="4" rx="2" fill="#4a525e"/>
+      <rect x="126" y="48" width="20" height="7" rx="3.5" fill="#2a3340"/>
+      <rect x="8" y="63" width="144" height="15" rx="4" fill="#1a1e25" stroke="#fff" stroke-opacity=".07"/>
+      <circle cx="19" cy="70.5" r="3.2" fill="#4a525e"/>
+      <rect x="28" y="68.5" width="44" height="4" rx="2" fill="#39424f"/>
+      <rect x="126" y="67" width="20" height="7" rx="3.5" fill="#2a3340"/>
+      <rect x="8" y="82" width="144" height="10" rx="4" fill="#1a1e25" stroke="#fff" stroke-opacity=".05"/>
+      <rect x="28" y="85" width="52" height="4" rx="2" fill="#2f3742"/>
+      <circle cx="19" cy="87" r="3.2" fill="#2f3742"/>
+    </symbol>
+    </svg>
+
+    <header class="site-header">
+      <nav class="container nav" data-i18n-aria="nav.aria" aria-label="主要導覽">
+        <a class="brand" href="#home" data-i18n-aria="nav.brand.aria" aria-label="VersaDesk Lite 首頁">
+          <img class="brand-lockup" src="./assets/logo-lockup-dark.png" alt="VersaDesk" width="667" height="160" />
+          <span class="brand-pill">Lite</span>
         </a>
-        <ul class="menu entrance-anim fade-down delay-1">
-          <li><a href="#home" data-i18n="nav.home">首頁</a></li>
-          <li><a href="#architecture" data-i18n="nav.architecture">平台架構</a></li>
-          <li><a href="#features" data-i18n="nav.features">核心特點</a></li>
-          <li><a href="#scenarios" data-i18n="nav.scenarios">適用場景</a></li>
-          <li><a href="#about" data-i18n="nav.about">關於</a></li>
-        </ul>
-        <div class="nav-actions entrance-anim fade-down delay-2">
-          <div class="lang-switcher">
-            <button class="lang-btn active" data-lang="zh-TW">中文</button>
-            <button class="lang-btn" data-lang="en">EN</button>
+
+        <!-- LP2 E4: the top bar carries no section links; the section index on the right does that job. -->
+        <div class="nav-actions">
+          <div class="lang-switch" role="group" data-i18n-aria="nav.lang.aria" aria-label="切換語言">
+            <button type="button" class="lang-btn" data-lang="zh-TW" aria-pressed="true" data-i18n="nav.lang.zh">中文</button>
+            <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" data-i18n="nav.lang.en">EN</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm gotodesktop" data-i18n="cta.desktop">進入桌面版</button>
+        </div>
+      </nav>
+    </header>
+
+    <!--
+      Section index (LP2 §1 E4). The numerals are always visible; the caption beside one
+      appears on hover/focus and on the section the reader is in. `aria-current="true"`
+      is written by scripts/modules/navigation.js from a single IntersectionObserver —
+      the markup ships with none of them set, so a page whose script never ran simply
+      shows seven working anchors. Hidden below 1180px (styles.css).
+      The captions are the same untranslated section labels the sticky columns use.
+    -->
+    <nav class="index" data-i18n-aria="index.aria" aria-label="頁面章節">
+      <ul role="list">
+        <li>
+          <a href="#how">
+            <span class="index-label" lang="en">HOW IT WORKS</span>
+            <span class="index-num">01</span>
+            <span class="index-bar" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li>
+          <a href="#platform">
+            <span class="index-label" lang="en">ARCHITECTURE</span>
+            <span class="index-num">02</span>
+            <span class="index-bar" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li>
+          <a href="#modules">
+            <span class="index-label" lang="en">MODULES</span>
+            <span class="index-num">03</span>
+            <span class="index-bar" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li>
+          <a href="#features">
+            <span class="index-label" lang="en">FEATURES</span>
+            <span class="index-num">04</span>
+            <span class="index-bar" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li>
+          <a href="#modes">
+            <span class="index-label" lang="en">UI MODES</span>
+            <span class="index-num">05</span>
+            <span class="index-bar" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li>
+          <a href="#scenarios">
+            <span class="index-label" lang="en">USE CASES</span>
+            <span class="index-num">06</span>
+            <span class="index-bar" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li>
+          <a href="#about">
+            <span class="index-label" lang="en">ABOUT</span>
+            <span class="index-num">07</span>
+            <span class="index-bar" aria-hidden="true"></span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <!-- ================= HERO (centred; LP2 E3) ================= -->
+      <div id="home" class="hero">
+        <div class="container hero-inner">
+          <p class="eyebrow-pill" data-i18n="hero.eyebrow">VersaDesk Lite｜私有化容器運算平台</p>
+          <h1 class="hero-title">
+            <span data-i18n="hero.title.1">私有部署的</span><br />
+            <span class="accent" data-i18n="hero.title.2">容器運算工作平台</span>
+          </h1>
+          <p class="hero-sub" data-i18n="hero.sub">
+            VersaDesk Lite 安裝在企業自有的伺服器上，將 AI 訓練、資料處理、Web 服務等容器工作負載集中管理。透過工作單定義任務、由派送器送往 Docker 執行，服務啟動後即可在瀏覽器桌面中以獨立視窗操作，資料全程留在企業內部。
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary gotodesktop" data-i18n="cta.desktop">進入桌面版</button>
+            <button type="button" class="btn btn-ghost gotoweb" data-i18n="cta.web">進入傳統版</button>
+          </div>
+
+          <div class="vd-flow-figure" id="vd-flow-figure" data-mode="fallback" data-playing="false">
+            <div class="hero-figure" role="img" data-i18n-aria="flow.fallback" aria-label="VersaDesk Lite 桌面畫面示意：終端機、GPU 監控與代理服務視窗">
+              <img
+                class="hero-shot"
+                src="./assets/hero-desktop.svg"
+                width="760"
+                height="520"
+                data-i18n-alt="hero.figure.alt"
+                alt="VersaDesk Lite 桌面畫面示意：終端機、GPU 監控與代理服務視窗"
+              />
+              <div class="vd-flow-stage" id="vd-flow-stage" aria-hidden="true" hidden>
+                <!-- LP14 static artwork: beat 6 at 12.6 seconds, WIDE camera.
+                     Front view in world units: platform [0,90,640,560],
+                     corridor [640,90,940,560], compute [940,90,1580,560].
+                     Common centerline y=325 / baseline y=560. Depth edges are 5 units.
+                     Wide x=60..1140 (5% margins); no inner workflow panel. -->
+                <svg id="vd-flow-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="vd-flow-paper" x1="0" y1="0" x2="0" y2="1">
+                      <stop stop-color="#e8ecf1" />
+                      <stop offset=".58" stop-color="#e8ecf1" />
+                      <stop offset="1" stop-color="#bac8ce" />
+                    </linearGradient>
+                    <linearGradient id="vd-flow-mint" x1="0" y1="0" x2="0" y2="1">
+                      <stop stop-color="#d2e7e1" />
+                      <stop offset=".58" stop-color="#b7d4cc" />
+                      <stop offset="1" stop-color="#91b9af" />
+                    </linearGradient>
+                    <linearGradient id="vd-flow-scan-fill">
+                      <stop stop-color="#34b3a0" stop-opacity="0" />
+                      <stop offset="1" stop-color="#34b3a0" stop-opacity=".55" />
+                    </linearGradient>
+                    <linearGradient id="vd-flow-trail-fill">
+                      <stop stop-color="#34b3a0" stop-opacity="0" />
+                      <stop offset="1" stop-color="#5fd9c4" />
+                    </linearGradient>
+                    <linearGradient id="vd-flow-back-fill" x1="1" x2="0">
+                      <stop stop-color="#34b3a0" stop-opacity="0" />
+                      <stop offset="1" stop-color="#5fd9c4" />
+                    </linearGradient>
+                    <filter id="vd-flow-soft" x="-20%" y="-80%" width="140%" height="260%">
+                      <feGaussianBlur stdDeviation="3" />
+                    </filter>
+                    <filter id="vd-flow-shadow" x="-10%" y="-10%" width="120%" height="125%">
+                      <feGaussianBlur stdDeviation="7" />
+                    </filter>
+                    <rect id="vd-flow-paper-shape" width="320" height="350" rx="10" />
+                    <path id="vd-flow-paper-ink" d="M32 54H170M58 103H272M58 144H232M32 205H272M58 246H232M58 287H184" fill="none" stroke-width="8" stroke-linecap="round" />
+                    <rect id="vd-flow-pack-shape" width="460" height="340" rx="12" />
+                    <rect id="vd-flow-receipt-shape" width="400" height="340" rx="12" />
+                    <rect id="vd-flow-window-shape" width="460" height="340" rx="12" />
+                    <clipPath id="vd-flow-document-clip"><use href="#vd-flow-paper-shape" /></clipPath>
+                    <clipPath id="vd-flow-rail-clip"><rect x="0" y="307" width="1580" height="36" /></clipPath>
+                  </defs>
+                  <g id="vd-flow-camera" class="vd-flow-moving" transform="translate(60 117.8481) scale(0.6835443)">
+                    <g id="vd-flow-world" transform="translate(0 0)">
+                      <g id="vd-flow-track">
+                        <rect x="640" y="90" width="300" height="470" fill="#162227" fill-opacity=".3" />
+                        <path d="M640 560H940" fill="none" stroke="#26383d" stroke-width="2" />
+                        <path d="M320 311H1260M320 339H1260" fill="none" stroke="#426064" stroke-width="4" />
+                        <path d="M320 325H1260" fill="none" stroke="#57716f" stroke-width="2" stroke-dasharray="4 16" />
+                      </g>
+                      <g id="vd-flow-platform">
+                        <rect class="vd-flow-table-shadow" x="0" y="99" width="640" height="470" rx="14" />
+                        <rect x="0" y="95" width="640" height="470" rx="14" fill="#0a1015" />
+                        <path class="vd-flow-depth-edge" d="M14 560H626" stroke="#0a1015" />
+                        <rect id="vd-flow-table" class="vd-flow-table-plane" x="0" y="90" width="640" height="470" rx="14" />
+                        <g id="vd-flow-browser">
+                          <rect x="2" y="92" width="636" height="35" rx="12" fill="#1a1e25" />
+                          <path d="M2 127H638M2 155H638" fill="none" stroke="#435159" stroke-width="1.5" />
+                          <path d="M25 135V147H37M57 135V147H45" fill="none" stroke="#88939f" stroke-width="2" />
+                          <rect x="98" y="132" width="510" height="20" rx="5" fill="#0f1216" />
+                          <rect x="18" y="160" width="290" height="17" rx="4" fill="#1a1e25" />
+                          <rect x="16" y="537" width="608" height="19" rx="5" fill="#1a1e25" stroke="#35404a" />
+                          <path d="M29 541H40V551H29ZM51 541H62V551H51ZM73 541H84V551H73Z" fill="#63717b" />
+                        </g>
+                      </g>
+                      <g id="vd-flow-compute">
+                        <rect class="vd-flow-table-shadow" x="940" y="99" width="640" height="470" rx="14" />
+                        <rect x="940" y="95" width="640" height="470" rx="14" fill="#0d1b20" />
+                        <path class="vd-flow-depth-edge" d="M954 560H1566" stroke="#0d1b20" />
+                        <rect id="vd-flow-field" class="vd-flow-table-plane" x="940" y="90" width="640" height="470" rx="14" />
+                        <path d="M958 132H1562" stroke="#49656b" stroke-width="2" />
+                      </g>
+                      <g id="vd-flow-dispatcher">
+                        <rect class="vd-flow-contact-shadow" x="696" y="304" width="188" height="52" rx="8" />
+                        <rect x="696" y="304" width="188" height="52" rx="8" fill="#172a2d" />
+                        <path class="vd-flow-depth-edge" d="M704 351H876" stroke="#172a2d" />
+                        <rect x="696" y="299" width="188" height="52" rx="8" fill="#35544f" stroke="#607c76" />
+                        <path d="M714 316H740V334H714ZM758 325H788V316H864M788 325V334H864" fill="none" stroke="#94b3aa" stroke-width="4" />
+                      </g>
+                      <path id="vd-flow-loop" d="M150 511H18V184H32" fill="none" stroke="#65827e" stroke-width="4" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0" opacity="1" />
+                      <g clip-path="url(#vd-flow-rail-clip)">
+                        <path id="vd-flow-dispatch-trail" d="M-245 -10H-171M-245 10H-171" fill="none" stroke="url(#vd-flow-trail-fill)" stroke-width="7" stroke-linecap="round" filter="url(#vd-flow-soft)" opacity="0" transform="translate(1260 325) scale(1)" />
+                        <path id="vd-flow-return-trail" d="M211 -10H285M211 10H285" fill="none" stroke="url(#vd-flow-back-fill)" stroke-width="7" stroke-linecap="round" filter="url(#vd-flow-soft)" opacity="0" transform="translate(320 325) scale(1)" />
+                      </g>
+                      <g id="vd-flow-package" class="vd-flow-moving" transform="translate(32 187) scale(0.18)" opacity="1">
+                        <g id="vd-flow-package-layers" opacity="1">
+                          <g id="vd-flow-layer-page" class="vd-flow-moving" transform="translate(0 0)">
+                            <rect class="vd-flow-contact-shadow" x="120" y="-11" width="310" height="235" rx="8" />
+                            <rect x="120" y="-15" width="310" height="235" rx="8" fill="#24353d" />
+                            <path class="vd-flow-depth-edge" d="M128 215H422" stroke="#24353d" />
+                            <rect x="120" y="-20" width="310" height="235" rx="8" fill="#435963" />
+                            <path d="M142 10H408V172H142ZM142 37H408" fill="none" stroke="#203038" stroke-width="7" />
+                          </g>
+                          <g id="vd-flow-layer-folder" class="vd-flow-moving" transform="translate(0 0)">
+                            <rect class="vd-flow-contact-shadow" x="76" y="-7" width="310" height="235" rx="8" />
+                            <rect x="76" y="-11" width="310" height="235" rx="8" fill="#32464f" />
+                            <path class="vd-flow-depth-edge" d="M84 219H378" stroke="#32464f" />
+                            <rect x="76" y="-16" width="310" height="235" rx="8" fill="#61747d" />
+                            <path d="M97 15H175V32H364V178H97Z" fill="#34464e" />
+                          </g>
+                          <g id="vd-flow-layer-config" class="vd-flow-moving" transform="translate(0 0)">
+                            <rect class="vd-flow-contact-shadow" x="30" y="-3" width="310" height="235" rx="8" />
+                            <rect x="30" y="-7" width="310" height="235" rx="8" fill="#43535c" />
+                            <path class="vd-flow-depth-edge" d="M38 223H332" stroke="#43535c" />
+                            <rect x="30" y="-12" width="310" height="235" rx="8" fill="#71808a" />
+                            <path d="M56 32H310M56 73H310M117 19V45M233 60V86" fill="none" stroke="#34464e" stroke-width="7" />
+                          </g>
+                        </g>
+                      </g>
+                      <g id="vd-flow-original" class="vd-flow-moving" transform="translate(32 177) scale(0.18)">
+                        <use class="vd-flow-contact-shadow" href="#vd-flow-paper-shape" transform="translate(0 9)" />
+                        <use href="#vd-flow-paper-shape" transform="translate(0 5)" fill="#394751" />
+                        <path class="vd-flow-depth-edge" d="M10 350H310" stroke="#394751" />
+                        <use href="#vd-flow-paper-shape" fill="#65717a" />
+                        <use id="vd-flow-runbook-light" href="#vd-flow-paper-shape" fill="url(#vd-flow-paper)" opacity="0" />
+                        <rect x="24" y="24" width="12" height="12" rx="2" fill="#607c85" />
+                        <g fill="none" stroke="#344c56" stroke-width="8" stroke-linecap="round">
+                          <path id="vd-flow-step-1" d="M32 54H170M58 103H272" opacity="1" />
+                          <path id="vd-flow-step-2" d="M58 144H232M32 205H272" opacity="1" />
+                          <path id="vd-flow-step-3" d="M58 246H232M58 287H184" opacity="1" />
+                        </g>
+                        <g clip-path="url(#vd-flow-document-clip)">
+                          <rect id="vd-flow-scan" x="-18" y="0" width="18" height="350" fill="url(#vd-flow-scan-fill)" opacity="0" transform="translate(338 0)" />
+                        </g>
+                      </g>
+                      <g id="vd-flow-wrapper" class="vd-flow-moving" transform="translate(32 187) scale(0.18)" opacity="1">
+                        <use class="vd-flow-contact-shadow" href="#vd-flow-pack-shape" transform="translate(0 9)" />
+                        <use href="#vd-flow-pack-shape" transform="translate(0 5)" fill="#35434d" />
+                        <path class="vd-flow-depth-edge" d="M12 340H448" stroke="#35434d" />
+                        <use href="#vd-flow-pack-shape" fill="#65717a" />
+                        <use id="vd-flow-package-light" href="#vd-flow-pack-shape" fill="url(#vd-flow-paper)" opacity="0" />
+                        <path d="M16 28H444" fill="none" stroke="#b69354" stroke-width="5" />
+                        <path d="M34 68H104V138H34ZM130 81H408M130 122H362M34 191H405M34 227H347" fill="none" stroke="#34464e" stroke-width="8" stroke-linecap="round" />
+                      </g>
+                      <g id="vd-flow-compute-job">
+                        <rect class="vd-flow-contact-shadow" x="976" y="166" width="568" height="340" rx="12" />
+                        <rect x="976" y="162" width="568" height="340" rx="12" fill="#14262c" />
+                        <path class="vd-flow-depth-edge" d="M988 497H1532" stroke="#14262c" />
+                        <rect x="976" y="157" width="568" height="340" rx="12" fill="#36535b" stroke="#678087" stroke-width="2" />
+                        <g id="vd-flow-execution" class="vd-flow-moving" opacity="0">
+                          <rect id="vd-flow-execution-light" x="976" y="157" width="568" height="340" rx="12" fill="url(#vd-flow-mint)" opacity="0" />
+                          <path d="M1010 241L1042 271L1010 301M1068 307H1154" fill="none" stroke="#30564f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+                          <path d="M1010 374H1486M1010 409H1300" fill="none" stroke="#668d81" stroke-width="8" stroke-linecap="round" />
+                          <path d="M1010 458H1508" fill="none" stroke="#92afa7" stroke-width="12" stroke-linecap="round" />
+                          <path id="vd-flow-progress" d="M1010 458H1508" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0" fill="none" stroke="#30564f" stroke-width="12" stroke-linecap="round" />
+                          <path id="vd-flow-bracket-left" d="M968 170H960V484H968" fill="none" stroke="#668d81" stroke-width="4" transform="translate(-8 0)" />
+                          <path id="vd-flow-bracket-right" d="M1552 170H1560V484H1552" fill="none" stroke="#668d81" stroke-width="4" transform="translate(8 0)" />
+                        </g>
+                        <path id="vd-flow-compute-done" d="M1170 280L1220 330L1320 230M1120 410H1400" fill="none" stroke="#7b999a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+                      <g>
+                        <rect class="vd-flow-contact-shadow" x="976" y="530" width="74" height="25" rx="4" />
+                        <rect x="976" y="530" width="74" height="25" rx="4" fill="#14262c" />
+                        <path class="vd-flow-depth-edge" d="M980 550H1046" stroke="#14262c" />
+                        <rect x="976" y="525" width="74" height="25" rx="4" fill="#334e56" stroke="#587079" />
+                      </g>
+                      <g>
+                        <rect class="vd-flow-contact-shadow" x="1070" y="530" width="74" height="25" rx="4" />
+                        <rect x="1070" y="530" width="74" height="25" rx="4" fill="#14262c" />
+                        <path class="vd-flow-depth-edge" d="M1074 550H1140" stroke="#14262c" />
+                        <rect x="1070" y="525" width="74" height="25" rx="4" fill="#334e56" stroke="#587079" />
+                      </g>
+                      <g>
+                        <rect class="vd-flow-contact-shadow" x="1164" y="530" width="74" height="25" rx="4" />
+                        <rect x="1164" y="530" width="74" height="25" rx="4" fill="#14262c" />
+                        <path class="vd-flow-depth-edge" d="M1168 550H1234" stroke="#14262c" />
+                        <rect x="1164" y="525" width="74" height="25" rx="4" fill="#334e56" stroke="#587079" />
+                      </g>
+                      <g>
+                        <rect class="vd-flow-contact-shadow" x="1258" y="530" width="74" height="25" rx="4" />
+                        <rect x="1258" y="530" width="74" height="25" rx="4" fill="#14262c" />
+                        <path class="vd-flow-depth-edge" d="M1262 550H1328" stroke="#14262c" />
+                        <rect x="1258" y="525" width="74" height="25" rx="4" fill="#334e56" stroke="#587079" />
+                      </g>
+                      <g>
+                        <rect class="vd-flow-contact-shadow" x="1352" y="530" width="74" height="25" rx="4" />
+                        <rect x="1352" y="530" width="74" height="25" rx="4" fill="#14262c" />
+                        <path class="vd-flow-depth-edge" d="M1356 550H1422" stroke="#14262c" />
+                        <rect x="1352" y="525" width="74" height="25" rx="4" fill="#334e56" stroke="#587079" />
+                      </g>
+                      <g>
+                        <rect class="vd-flow-contact-shadow" x="1446" y="530" width="74" height="25" rx="4" />
+                        <rect x="1446" y="530" width="74" height="25" rx="4" fill="#14262c" />
+                        <path class="vd-flow-depth-edge" d="M1450 550H1516" stroke="#14262c" />
+                        <rect x="1446" y="525" width="74" height="25" rx="4" fill="#334e56" stroke="#587079" />
+                      </g>
+                        <g id="vd-flow-shares" opacity="0" fill="#79b7a7">
+                        <rect id="vd-flow-share-1" x="976" y="525" width="74" height="25" rx="4" opacity="1" />
+                        <rect id="vd-flow-share-2" x="1070" y="525" width="74" height="25" rx="4" opacity="1" />
+                        <rect id="vd-flow-share-3" x="1164" y="525" width="74" height="25" rx="4" opacity="1" />
+                        <rect id="vd-flow-share-4" x="1258" y="525" width="74" height="25" rx="4" opacity="1" />
+                        <rect id="vd-flow-share-5" x="1352" y="525" width="74" height="25" rx="4" opacity="1" />
+                        <rect id="vd-flow-share-6" x="1446" y="525" width="74" height="25" rx="4" opacity="1" />
+                        </g>
+                      </g>
+                      <g id="vd-flow-window" class="vd-flow-moving" transform="translate(150 177) scale(1)" opacity="1">
+                        <use class="vd-flow-contact-shadow" href="#vd-flow-window-shape" transform="translate(0 9)" />
+                        <use href="#vd-flow-window-shape" transform="translate(0 5)" fill="#34434c" />
+                        <path class="vd-flow-depth-edge" d="M12 340H448" stroke="#34434c" />
+                        <use href="#vd-flow-window-shape" fill="#34414a" />
+                        <use id="vd-flow-window-light" href="#vd-flow-window-shape" fill="url(#vd-flow-paper)" opacity="1" />
+                        <rect x="0" y="0" width="460" height="36" rx="10" fill="#566b70" />
+                        <path d="M359 18H375M395 11H410V25H395Z" fill="none" stroke="#bdcbd0" stroke-width="2" />
+                        <g id="vd-flow-window-content" opacity="1">
+                          <rect x="28" y="112" width="110" height="176" rx="8" fill="#b6c9c9" />
+                          <path d="M49 164L73 188L114 141" fill="none" stroke="#345e54" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+                          <path d="M51 230H116M51 258H99M174 128H411M174 174H375M174 215H402" fill="none" stroke="#6f898d" stroke-width="8" stroke-linecap="round" />
+                          <rect x="174" y="252" width="240" height="54" rx="7" fill="#b6c9c9" />
+                        </g>
+                      </g>
+                      <g id="vd-flow-template" class="vd-flow-moving" transform="translate(1260 325) scale(1)" opacity="0">
+                        <g transform="translate(-160 -175)">
+                          <use class="vd-flow-contact-shadow" href="#vd-flow-paper-shape" transform="translate(0 9)" />
+                          <use href="#vd-flow-paper-shape" transform="translate(0 5)" fill="#485962" />
+                          <path class="vd-flow-depth-edge" d="M10 350H310" stroke="#485962" />
+                          <use href="#vd-flow-paper-shape" fill="#65717a" />
+                          <use id="vd-flow-template-light" href="#vd-flow-paper-shape" fill="url(#vd-flow-paper)" opacity="0" />
+                          <use href="#vd-flow-paper-ink" stroke="#344c56" />
+                        </g>
+                      </g>
+                      <g id="vd-flow-result" class="vd-flow-moving" transform="translate(320 325) scale(1)" opacity="0">
+                        <g transform="translate(-200 -170)">
+                          <use class="vd-flow-contact-shadow" href="#vd-flow-receipt-shape" transform="translate(0 9)" />
+                          <use href="#vd-flow-receipt-shape" transform="translate(0 5)" fill="#3d5359" />
+                          <path class="vd-flow-depth-edge" d="M12 340H388" stroke="#3d5359" />
+                          <use href="#vd-flow-receipt-shape" fill="#65717a" />
+                          <use id="vd-flow-result-light" href="#vd-flow-receipt-shape" fill="url(#vd-flow-paper)" opacity="0" />
+                          <path d="M48 93L80 125L142 58" fill="none" stroke="#345e54" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+                          <path d="M48 209H348M48 261H285" fill="none" stroke="#637d82" stroke-width="10" stroke-linecap="round" />
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+                </svg>
+                <div id="vd-flow-label-camera" class="vd-flow-label-camera" style="transform:translate(5%,15.506333%) scale(.6835443)">
+                  <span class="vd-flow-label vd-flow-label--place" style="--x:2.000000%;--y:13.421053%" data-i18n="flow.platform">平台</span>
+                  <span class="vd-flow-label vd-flow-label--place" style="--x:80.333333%;--y:13.421053%" data-i18n="flow.compute">運算中心</span>
+                  <span class="vd-flow-label vd-flow-label--chrome" style="--x:35.833333%;--y:14.605263%" data-i18n="flow.tab">工作桌面</span>
+                  <span class="vd-flow-label vd-flow-label--chrome vd-flow-label--address" style="--x:9.166667%;--y:18.157895%" data-i18n="flow.address">work.example / desktop</span>
+                  <span class="vd-flow-label vd-flow-label--chrome" style="--x:2.000000%;--y:21.447368%" data-i18n="flow.project">專案・資料整理</span>
+                  <span class="vd-flow-label vd-flow-label--chrome" style="--x:9.666667%;--y:71.315789%" data-i18n="flow.taskbar">套件　・　工作單　・　執行結果</span>
+                  <span class="vd-flow-label" style="--x:15.666667%;--y:63.026316%" data-i18n="flow.runbook" data-beats="1" hidden>工作單・不綁執行環境</span>
+                  <span class="vd-flow-label vd-flow-label--contents" style="--x:14.833333%;--y:58.815789%" data-i18n="flow.contents" data-beats="2" hidden>工作單／設定／資料夾／頁面 → .vdpkg</span>
+                  <span class="vd-flow-label vd-flow-label--muted vd-flow-label--original" style="--x:2.666667%;--y:36.184211%" data-i18n="flow.original" data-beats="3 4 5 6">套件原件 .vdpkg・保留</span>
+                  <span class="vd-flow-label vd-flow-label--muted" style="--x:55.333333%;--y:48.157895%" data-i18n="flow.dispatcher" data-beats="3" hidden>派送器模組</span>
+                  <span class="vd-flow-label vd-flow-label--traveller" style="--x:26.666667%;--y:82.236842%" data-i18n="flow.template" data-beats="3" hidden data-anchor="template">範本 → 運算中心</span>
+                  <span class="vd-flow-label vd-flow-label--muted vd-flow-label--resource" style="--x:80.333333%;--y:18.289474%" data-i18n="flow.docker">運算資源 · Docker</span>
+                  <span class="vd-flow-label vd-flow-label--window" style="--x:83.333333%;--y:23.815789%" data-i18n="flow.running" data-beats="4" hidden>容器・執行中</span>
+                  <span class="vd-flow-label vd-flow-label--muted vd-flow-label--resource" style="--x:81.333333%;--y:65.657895%" data-i18n="flow.shares" data-beats="4" hidden>運算份額・示意</span>
+                  <span class="vd-flow-label vd-flow-label--traveller" style="--x:105.000000%;--y:82.236842%" data-i18n="flow.return" data-beats="5" hidden data-anchor="result">平台 ← 結果紀錄</span>
+                  <span class="vd-flow-label vd-flow-label--window" style="--x:15.000000%;--y:30.921053%" data-i18n="flow.complete" data-beats="6">執行結果已就緒</span>
+                  <span class="vd-flow-label vd-flow-label--window" style="--x:29.333333%;--y:56.842105%" data-i18n="flow.again" data-beats="6">再次執行</span>
+                  <span class="vd-flow-label vd-flow-label--window vd-flow-label--resource" style="--x:15.000000%;--y:64.605263%" data-i18n="flow.loop" data-beats="6">沿回路，再取一次範本</span>
+                </div>
+                  <span class="vd-flow-label vd-flow-label--caption" style="--x:3.000000%;--y:90.000000%" data-i18n="flow.caption.1" data-beats="1" hidden>01　在平台定義工作，只描述要做的事。</span>
+                  <span class="vd-flow-label vd-flow-label--caption" style="--x:3.000000%;--y:90.000000%" data-i18n="flow.caption.2" data-beats="2" hidden>02　四類內容，收成可重用的套件。</span>
+                  <span class="vd-flow-label vd-flow-label--caption" style="--x:3.000000%;--y:90.000000%" data-i18n="flow.caption.3" data-beats="3" hidden>03　派送範本到運算中心，原件留在平台。</span>
+                  <span class="vd-flow-label vd-flow-label--caption" style="--x:3.000000%;--y:90.000000%" data-i18n="flow.caption.4" data-beats="4" hidden>04　運算中心啟動容器，逐格分配份額。</span>
+                  <span class="vd-flow-label vd-flow-label--caption" style="--x:3.000000%;--y:90.000000%" data-i18n="flow.caption.5" data-beats="5" hidden>05　工作結束，結果沿原路回到平台。</span>
+                  <span class="vd-flow-label vd-flow-label--caption" style="--x:3.000000%;--y:90.000000%" data-i18n="flow.caption.6" data-beats="6">06　回到平台使用結果，同一份工作還能再跑。</span>
+              </div>
+            </div>
+            <div class="vd-flow-controls" id="vd-flow-controls" role="group" data-i18n-aria="flow.controls" aria-label="流程動畫控制" hidden>
+              <button type="button" id="vd-flow-toggle" data-i18n-aria="flow.playback" aria-label="播放流程動畫" aria-pressed="false"><span data-i18n="flow.pause">▮▮ 暫停</span><span data-i18n="flow.play" hidden>▶ 播放</span></button>
+              <button type="button" id="vd-flow-replay" aria-pressed="false" data-i18n="flow.replay">↻ 重播</button>
+              <div class="vd-flow-beats" role="group" data-i18n-aria="flow.beats" aria-label="選擇拍號並暫停">
+                <button type="button" data-beat="1" data-i18n="flow.number.1" data-i18n-aria="flow.beat.1" aria-label="01 定義工作" aria-pressed="false">01</button>
+                <button type="button" data-beat="2" data-i18n="flow.number.2" data-i18n-aria="flow.beat.2" aria-label="02 打包成套件" aria-pressed="false">02</button>
+                <button type="button" data-beat="3" data-i18n="flow.number.3" data-i18n-aria="flow.beat.3" aria-label="03 派送" aria-pressed="false">03</button>
+                <button type="button" data-beat="4" data-i18n="flow.number.4" data-i18n-aria="flow.beat.4" aria-label="04 在運算資源上跑" aria-pressed="false">04</button>
+                <button type="button" data-beat="5" data-i18n="flow.number.5" data-i18n-aria="flow.beat.5" aria-label="05 回傳" aria-pressed="false">05</button>
+                <button type="button" data-beat="6" data-i18n="flow.number.6" data-i18n-aria="flow.beat.6" aria-label="06 在桌面上用" aria-pressed="true">06</button>
+              </div>
+              <p class="vd-flow-current">
+                <span data-i18n="flow.current">目前：</span>
+                <span data-current-beat="1" data-i18n="flow.beat.1" hidden>01 定義工作</span>
+                <span data-current-beat="2" data-i18n="flow.beat.2" hidden>02 打包成套件</span>
+                <span data-current-beat="3" data-i18n="flow.beat.3" hidden>03 派送</span>
+                <span data-current-beat="4" data-i18n="flow.beat.4" hidden>04 在運算資源上跑</span>
+                <span data-current-beat="5" data-i18n="flow.beat.5" hidden>05 回傳</span>
+                <span data-current-beat="6" data-i18n="flow.beat.6">06 在桌面上用</span>
+              </p>
+            </div>
+          </div>
+
+          <ul class="hero-chips" role="list">
+            <li lang="en">Container</li>
+            <li lang="en">Runbook</li>
+            <li lang="en">Proxy</li>
+            <li lang="en">Multi-Window</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ================= BENEFITS BAND (full-bleed) ================= -->
+      <div class="benefits">
+        <div class="container benefits-grid">
+          <div class="benefit reveal">
+            <svg class="glyph benefit-icon" aria-hidden="true"><use href="#feat-lock" /></svg>
+            <p class="benefit-title" data-i18n="ben.1.title">私有部署</p>
+            <p data-i18n="ben.1.desc">系統安裝於企業自有主機，資料全程不外流</p>
+          </div>
+          <div class="benefit reveal">
+            <img class="benefit-icon" src="/assets/icons/package-install.svg" alt="" width="28" height="28" />
+            <p class="benefit-title" data-i18n="ben.2.title">模組化擴充</p>
+            <p data-i18n="ben.2.desc">依需求安裝模組，不影響平台運作</p>
+          </div>
+          <div class="benefit reveal">
+            <img class="benefit-icon" src="/assets/icons/app.svg" alt="" width="28" height="28" />
+            <p class="benefit-title" data-i18n="ben.3.title">直覺操作</p>
+            <p data-i18n="ben.3.desc">桌面式多視窗介面，無需額外訓練</p>
+          </div>
+          <div class="benefit reveal">
+            <img class="benefit-icon" src="/assets/icons/admin.svg" alt="" width="28" height="28" />
+            <p class="benefit-title" data-i18n="ben.4.title">權限分級</p>
+            <p data-i18n="ben.4.desc">平台、套件、專案三層權限控管</p>
           </div>
         </div>
       </div>
-    </nav>
 
-    <main class="content-wrapper">
-      <!-- ============= HERO ============= -->
-      <section id="home" class="hero-section">
-        <div class="hero-grid">
-          <div class="hero-content">
-            <span class="status-badge js-hero-item">
-              <span class="badge-dot"></span>
-              Versadesk · v2.0.0
-            </span>
-
-            <h1 class="main-title js-hero-item">
-              Versadesk
-              <br />
-              <span class="title-gradient" data-i18n="hero.title.gradient">雲桌面運算平台</span>
-            </h1>
-
-            <p class="sub-text js-hero-item" data-i18n-html="hero.sub">
-              以 Container 為核心的雲端運算平台，凡 Container 能執行的工作負載都能管理。
-              <br />
-              搭配 Playbook 工作流程與 Subdomain Proxy，在瀏覽器中提供類桌面的多視窗操作體驗。
-            </p>
-
-            <div class="btn-group js-hero-item">
-              <a class="btn btn-primary" href="https://desk.bimsj.idv.tw">
-                <span class="btn-text" data-i18n="hero.btn.desktop">前往了解更多</span>
-                <span class="btn-arrow">→</span>
-              </a>
-            </div>
-
-            <div class="hero-stats js-hero-item">
-              <div class="stat-item">
-                <div class="stat-number" data-count="4">0</div>
-                <div class="stat-label" data-i18n="hero.stat.arch">層架構設計</div>
-              </div>
-              <div class="stat-divider"></div>
-              <div class="stat-item">
-                <div class="stat-number" data-count="2">0</div>
-                <div class="stat-label" data-i18n="hero.stat.modes">種操作模式</div>
-              </div>
-              <div class="stat-divider"></div>
-              <div class="stat-item">
-                <div class="stat-number" data-count="3">0</div>
-                <div class="stat-label" data-i18n="hero.stat.rbac">層 RBAC 權限</div>
-              </div>
-              <div class="stat-divider"></div>
-              <div class="stat-item">
-                <div class="stat-number">∞</div>
-                <div class="stat-label" data-i18n="hero.stat.cases">應用場景</div>
-              </div>
-            </div>
+      <!-- ================= 01 HOW IT WORKS — vertical timeline ================= -->
+      <section id="how" class="section" aria-labelledby="how-title">
+        <div class="container section-grid">
+          <div class="section-side">
+            <p class="side-num">01</p>
+            <p class="side-cap" lang="en">HOW IT WORKS</p>
+            <h2 id="how-title" data-i18n="how.title">運作流程</h2>
+            <p class="side-sum" data-i18n="how.sum">從任務定義到服務上線，四個步驟</p>
           </div>
 
-          <div class="hero-visual js-hero-visual">
-            <div class="hero-card-stage">
-              <span class="hero-card-halo" aria-hidden="true"></span>
-              <span class="hero-card-glow" aria-hidden="true"></span>
-              <span class="hero-spark spark-1" aria-hidden="true"></span>
-              <span class="hero-spark spark-2" aria-hidden="true"></span>
-              <span class="hero-spark spark-3" aria-hidden="true"></span>
-              <span class="hero-chip chip-1">Container</span>
-              <span class="hero-chip chip-2">Playbook</span>
-              <span class="hero-chip chip-3">Subdomain Proxy</span>
-              <span class="hero-chip chip-4">Multi-Window</span>
-              <div class="hero-card-float">
-                <div class="hero-card-tilt">
-                  <img class="hero-card-img" src="./assets/hero_card.png" alt="Versadesk — One Desktop. All Containers. Infinite Possibilities." />
-                  <span class="hero-card-shine" aria-hidden="true"></span>
+          <div class="section-body">
+            <ol class="timeline" role="list">
+              <li class="tl-item reveal">
+                <span class="tl-dot">01</span>
+                <div class="tl-text">
+                  <h3 data-i18n="how.s1.title">建立套件與工作單</h3>
+                  <p data-i18n="how.s1.desc">以 YAML 逐步描述任務內容，套件將其包裝成含參數表單的執行介面，使用者填寫表單即可執行。</p>
                 </div>
+                <svg class="glyph tl-glyph" aria-hidden="true"><use href="#flow-runbook" /></svg>
+              </li>
+              <li class="tl-item reveal">
+                <span class="tl-dot">02</span>
+                <div class="tl-text">
+                  <h3 data-i18n="how.s2.title">派送器分派任務</h3>
+                  <p data-i18n="how.s2.desc">派送器以模組的形式安裝，將同一份工作單送往對應的運算環境；目前支援 Docker，Kubernetes 規劃中。</p>
+                </div>
+                <svg class="glyph tl-glyph" aria-hidden="true"><use href="#flow-dispatcher" /></svg>
+              </li>
+              <li class="tl-item reveal">
+                <span class="tl-dot">03</span>
+                <div class="tl-text">
+                  <h3 data-i18n="how.s3.title">容器執行與資源配置</h3>
+                  <p data-i18n="how.s3.desc">依專案配置 GPU，可指定獨佔，或加入共享池（MPS / MIG）共同使用；用量依專案逐筆記錄。</p>
+                </div>
+                <svg class="glyph tl-glyph" aria-hidden="true"><use href="#flow-container" /></svg>
+              </li>
+              <li class="tl-item reveal">
+                <span class="tl-dot">04</span>
+                <div class="tl-text">
+                  <h3 data-i18n="how.s4.title">服務代理至桌面</h3>
+                  <p data-i18n="how.s4.desc">啟動的服務透過子網域或 Port 代理，成為桌面上的獨立視窗，並可產生分享連結供其他成員存取。</p>
+                </div>
+                <svg class="glyph tl-glyph" aria-hidden="true"><use href="#flow-window" /></svg>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 02 ARCHITECTURE — definition rows ================= -->
+      <section id="platform" class="section" aria-labelledby="platform-title">
+        <div class="container section-grid">
+          <div class="section-side">
+            <p class="side-num">02</p>
+            <p class="side-cap" lang="en">ARCHITECTURE</p>
+            <h2 id="platform-title" data-i18n="platform.title">四層架構，各自獨立擴充</h2>
+            <p class="side-sum" data-i18n="platform.sum">調整任何一層，都不影響其他層的運作</p>
+
+            <!-- LP1 D9: the stack carries numerals and layer names only, no icons. -->
+            <svg class="stack" viewBox="0 0 340 290" aria-hidden="true">
+              <defs>
+                <linearGradient id="slab-1" gradientUnits="userSpaceOnUse" x1="8" y1="10" x2="308" y2="62">
+                  <stop stop-color="#5fd9c4" /><stop offset="1" stop-color="#34b3a0" />
+                </linearGradient>
+                <linearGradient id="slab-2" gradientUnits="userSpaceOnUse" x1="16" y1="80" x2="316" y2="132">
+                  <stop stop-color="#34b3a0" /><stop offset="1" stop-color="#238e80" />
+                </linearGradient>
+                <!-- Slab 3 is the lightest ground under the light `.stack-*` text; the
+                     first stop is darkened to #276b66 so 「工作單 Runbook」 and 03 clear
+                     4.5:1. Slabs 1/2/4 keep their colours. -->
+                <linearGradient id="slab-3" gradientUnits="userSpaceOnUse" x1="24" y1="150" x2="324" y2="202">
+                  <stop stop-color="#276b66" /><stop offset="1" stop-color="#2b5f68" />
+                </linearGradient>
+                <linearGradient id="slab-4" gradientUnits="userSpaceOnUse" x1="32" y1="220" x2="332" y2="272">
+                  <stop stop-color="#3a4450" /><stop offset="1" stop-color="#232933" />
+                </linearGradient>
+              </defs>
+
+              <rect x="8" y="17" width="300" height="52" rx="10" fill="#1f8a7d" />
+              <rect x="8" y="10" width="300" height="52" rx="10" fill="url(#slab-1)" />
+              <text class="stack-num stack-num--dark" x="26" y="44">01</text>
+              <text class="stack-name stack-name--dark" x="62" y="44" data-i18n="platform.l1.title">專案 Project</text>
+
+              <rect x="16" y="87" width="300" height="52" rx="10" fill="#17685e" />
+              <rect x="16" y="80" width="300" height="52" rx="10" fill="url(#slab-2)" />
+              <text class="stack-num stack-num--dark" x="34" y="114">02</text>
+              <text class="stack-name stack-name--dark" x="70" y="114" data-i18n="platform.l2.title">套件 Package</text>
+
+              <rect x="24" y="157" width="300" height="52" rx="10" fill="#1d4550" />
+              <rect x="24" y="150" width="300" height="52" rx="10" fill="url(#slab-3)" />
+              <text class="stack-num" x="42" y="184">03</text>
+              <text class="stack-name" x="78" y="184" data-i18n="platform.l3.title">工作單 Runbook</text>
+
+              <rect x="32" y="227" width="300" height="52" rx="10" fill="#171b21" />
+              <rect x="32" y="220" width="300" height="52" rx="10" fill="url(#slab-4)" />
+              <text class="stack-num" x="50" y="254">04</text>
+              <text class="stack-name" x="86" y="254" data-i18n="platform.l4.title">派送器 Dispatcher</text>
+            </svg>
+          </div>
+
+          <div class="section-body">
+            <ol class="deflist" role="list">
+              <li class="def-row reveal">
+                <p class="def-num">01</p>
+                <div>
+                  <h3 data-i18n="platform.l1.title">專案 Project</h3>
+                  <p class="def-tag" data-i18n="platform.l1.tag">資源管理層</p>
+                  <p class="def-desc" data-i18n="platform.l1.desc">統一管理成員、資料檔案、權限、任務結果與 GPU 配置，每個專案都是獨立的工作空間。</p>
+                </div>
+              </li>
+              <li class="def-row reveal">
+                <p class="def-num">02</p>
+                <div>
+                  <h3 data-i18n="platform.l2.title">套件 Package</h3>
+                  <p class="def-tag" data-i18n="platform.l2.tag">任務封裝層</p>
+                  <p class="def-desc" data-i18n="platform.l2.desc">將工作單包裝成易於使用的執行介面，提供參數表單、頁面、匯入匯出與 .vdpkg 套件封裝。</p>
+                </div>
+              </li>
+              <li class="def-row reveal">
+                <p class="def-num">03</p>
+                <div>
+                  <h3 data-i18n="platform.l3.title">工作單 Runbook</h3>
+                  <p class="def-tag" data-i18n="platform.l3.tag">工作流程層</p>
+                  <p class="def-desc" data-i18n="platform.l3.desc">以步驟式 YAML 定義任務，支援參數插值、步驟間資料傳遞與多服務並行；只描述任務內容，不綁定執行環境。</p>
+                </div>
+              </li>
+              <li class="def-row reveal">
+                <p class="def-num">04</p>
+                <div>
+                  <h3 data-i18n="platform.l4.title">派送器 Dispatcher</h3>
+                  <p class="def-tag" data-i18n="platform.l4.tag">基礎設施層</p>
+                  <p class="def-desc" data-i18n="platform.l4.desc">以模組銜接運算後端，更換派送器即可切換執行環境，無需修改平台本身。</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 03 MODULES — hairline cross grid ================= -->
+      <section id="modules" class="section" aria-labelledby="modules-title">
+        <div class="container section-grid">
+          <div class="section-side">
+            <p class="side-num">03</p>
+            <p class="side-cap" lang="en">MODULES</p>
+            <h2 id="modules-title" data-i18n="modules.title">模組化擴充，隨需安裝</h2>
+            <p class="side-sum" data-i18n="modules.sum">所有模組皆由原廠提供，安裝與移除不影響平台運作</p>
+          </div>
+
+          <div class="section-body">
+            <div class="modgrid">
+              <div class="modcell reveal">
+                <img class="mod-icon" src="/assets/icons/package-install.svg" alt="" width="40" height="40" />
+                <h3 data-i18n="modules.m1.title">派送器 Dispatcher</h3>
+                <p data-i18n="modules.m1.desc">負責將工作單轉換為 docker run 指令執行；Kubernetes 版本規劃中。</p>
+                <p class="mod-support" data-i18n="modules.m1.support">支援：.vdmod 封裝、Docker、Kubernetes（規劃中）</p>
+              </div>
+              <div class="modcell reveal">
+                <img class="mod-icon" src="/assets/icons/app.svg" alt="" width="40" height="40" />
+                <h3 data-i18n="modules.m2.title">應用程式 App</h3>
+                <p data-i18n="modules.m2.desc">提供視窗與桌面小工具的應用程式，可依使用者逐一授權。內建與原廠提供：檔案管理器、終端機、GPU 監控、主機狀態、主機 Docker、用量計價。</p>
+                <p class="mod-support" data-i18n="modules.m2.support">提供：視窗、桌面小工具、逐人授權</p>
+              </div>
+              <div class="modcell reveal">
+                <img class="mod-icon" src="/assets/icons/page.svg" alt="" width="40" height="40" />
+                <h3 data-i18n="modules.m3.title">小程式 Applet</h3>
+                <p data-i18n="modules.m3.desc">將自行開發的網頁打包成 zip 上傳，即可成為桌面上的應用程式；於沙箱 iframe 中執行，僅能透過公開的 vd-sdk 與平台互動。</p>
+                <p class="mod-support" data-i18n="modules.m3.support">格式：zip 上傳、沙箱執行、vd-sdk</p>
+              </div>
+              <div class="modcell reveal">
+                <img class="mod-icon" src="/assets/icons/personalization.svg" alt="" width="40" height="40" />
+                <h3 data-i18n="modules.m4.title">佈景主題 Theme</h3>
+                <p data-i18n="modules.m4.desc">透過一份 token 設定即可更換整體配色、字體與圖示，打造企業專屬的品牌識別。</p>
+                <p class="mod-support" data-i18n="modules.m4.support">內容：色彩 token、字體、圖示組</p>
               </div>
             </div>
           </div>
         </div>
+      </section>
 
-        <div class="scroll-hint">
-          <span>SCROLL</span>
-          <div class="scroll-line"></div>
+      <!-- ================= 04 FEATURES — two-column list ================= -->
+      <section id="features" class="section" aria-labelledby="features-title">
+        <div class="container section-grid">
+          <div class="section-side">
+            <p class="side-num">04</p>
+            <p class="side-cap" lang="en">FEATURES</p>
+            <h2 id="features-title" data-i18n="features.title">產品特色</h2>
+            <p class="side-sum" data-i18n="features.sum">從服務代理到權限控管，滿足團隊日常營運所需</p>
+          </div>
+
+          <div class="section-body">
+            <ul class="featlist" role="list">
+              <li class="feat reveal">
+                <img class="feat-icon" src="/assets/icons/proxy.svg" alt="" width="24" height="24" />
+                <div>
+                  <h3 data-i18n="features.f1.title">服務代理</h3>
+                  <p data-i18n="features.f1.desc">每個容器服務可使用獨立子網域或 Port，容器內部無需調整路徑設定；並可透過短網址快速分享給其他成員。</p>
+                </div>
+              </li>
+              <li class="feat reveal">
+                <svg class="glyph feat-icon" aria-hidden="true"><use href="#feat-desktop" /></svg>
+                <div>
+                  <h3 data-i18n="features.f2.title">桌面多視窗</h3>
+                  <p data-i18n="features.f2.desc">Jupyter、TensorBoard、檔案瀏覽器等服務可於同一畫面並列操作；視窗配置隨帳號保存，重新整理後不會消失；桌面小工具可持續顯示監控資訊。</p>
+                </div>
+              </li>
+              <li class="feat reveal">
+                <img class="feat-icon" src="/assets/icons/task-edit.svg" alt="" width="24" height="24" />
+                <div>
+                  <h3 data-i18n="features.f3.title">工作單 Runbook</h3>
+                  <p data-i18n="features.f3.desc">採用類 docker-compose 的步驟式 YAML，支援參數插值、步驟間資料傳遞與多服務並行，一份定義即可於不同環境執行。</p>
+                </div>
+              </li>
+              <li class="feat reveal">
+                <img class="feat-icon" src="/assets/icons/admin.svg" alt="" width="24" height="24" />
+                <div>
+                  <h3 data-i18n="features.f4.title">三層權限控管</h3>
+                  <p data-i18n="features.f4.desc">平台角色、套件存取控制與專案三層權限各自獨立；新帳號須經管理員核准，權限項目可逐一設定。</p>
+                </div>
+              </li>
+              <li class="feat reveal">
+                <img class="feat-icon" src="/assets/icons/package.svg" alt="" width="24" height="24" />
+                <div>
+                  <h3 data-i18n="features.f5.title">套件與參數表單</h3>
+                  <p data-i18n="features.f5.desc">將複雜的工作單包裝成單一執行按鈕，自動產生參數表單並提示必填欄位；支援匯入匯出與 .vdpkg 套件封裝發佈。</p>
+                </div>
+              </li>
+              <li class="feat reveal">
+                <img class="feat-icon" src="/assets/icons/page.svg" alt="" width="24" height="24" />
+                <div>
+                  <h3 data-i18n="features.f6.title">自訂頁面與 SDK</h3>
+                  <p data-i18n="features.f6.desc">提供專案、結果、檔案三種頁面類型，搭配 vd-sdk 建置儀表板與即時監控畫面。</p>
+                </div>
+              </li>
+              <li class="feat reveal">
+                <svg class="glyph feat-icon" aria-hidden="true"><use href="#feat-gpu" /></svg>
+                <div>
+                  <h3 data-i18n="features.f7.title">GPU 資源共享</h3>
+                  <p data-i18n="features.f7.desc">專案可獨佔或共用 GPU，支援 MPS 多程序共享與 MIG 硬體切分，並即時顯示使用率與溫度。</p>
+                </div>
+              </li>
+              <li class="feat reveal">
+                <img class="feat-icon" src="/assets/icons/result.svg" alt="" width="24" height="24" />
+                <div>
+                  <h3 data-i18n="features.f8.title">用量統計與計價</h3>
+                  <p data-i18n="features.f8.desc">依專案逐月統計 GPU 使用時數與用量，管理者可檢視所屬專案的完整資料並匯出報表。</p>
+                </div>
+              </li>
+              <li class="feat reveal">
+                <svg class="glyph feat-icon" aria-hidden="true"><use href="#feat-lock" /></svg>
+                <div>
+                  <h3 data-i18n="features.f9.title">資安與私有部署</h3>
+                  <p data-i18n="features.f9.desc">系統安裝於企業自有主機，資料不外流；閒置自動鎖定桌面、逾時自動登出。</p>
+                </div>
+              </li>
+            </ul>
+          </div>
         </div>
       </section>
 
-      <!-- ============= ARCHITECTURE ============= -->
-      <section id="architecture" class="grid-section">
-        <div class="section-header">
-          <span class="section-tag">Architecture</span>
-          <h2 class="section-heading" data-i18n="arch.heading">四層解耦架構</h2>
-          <p data-i18n="arch.desc">每一層獨立設計，擴充任何一層都不影響其他層</p>
+      <!-- ================= 05 UI MODES — full-bleed split ================= -->
+      <section id="modes" class="section section-modes" aria-labelledby="modes-title">
+        <div class="container section-grid">
+          <div class="section-side">
+            <p class="side-num">05</p>
+            <p class="side-cap" lang="en">UI MODES</p>
+          </div>
+          <div class="section-body">
+            <h2 id="modes-title" class="modes-title" data-i18n="modes.title">兩種操作介面，依習慣切換</h2>
+          </div>
         </div>
 
-        <div class="architecture-stack">
-          <div class="arch-layer">
-            <div class="arch-layer-num">01</div>
-            <div class="arch-layer-body">
-              <div class="arch-layer-tag" data-i18n="arch.l1.tag">資源管理層</div>
-              <h3 data-i18n="arch.l1.title">專案 Project</h3>
-              <p data-i18n="arch.l1.desc">管理成員、資料集、權限與任務結果，提供完整的工作空間隔離。</p>
+        <div class="split">
+          <div class="split-half split-half-a">
+            <div class="split-inner reveal">
+              <svg class="mock" viewBox="0 0 160 100" aria-hidden="true"><use href="#mode-desktop" /></svg>
+              <h3 data-i18n="modes.desktop.title">桌面模式</h3>
+              <p class="mode-aud" data-i18n="modes.desktop.aud">適合所有使用者</p>
+              <p class="mode-desc" data-i18n="modes.desktop.desc">以圖示、視窗與工作列構成的桌面環境，操作方式與一般作業系統相同，每個服務即為一個視窗。</p>
+              <ul class="ticks" role="list">
+                <li data-i18n="modes.desktop.li1">多視窗並列，無需切換分頁</li>
+                <li data-i18n="modes.desktop.li2">視窗配置隨帳號保存</li>
+                <li data-i18n="modes.desktop.li3">無需額外學習即可上手</li>
+              </ul>
+              <button type="button" class="btn btn-primary gotodesktop" data-i18n="cta.desktop">進入桌面版</button>
             </div>
-            <div class="arch-layer-icon">📁</div>
           </div>
 
-          <div class="arch-layer">
-            <div class="arch-layer-num">02</div>
-            <div class="arch-layer-body">
-              <div class="arch-layer-tag" data-i18n="arch.l2.tag">任務封裝層</div>
-              <h3 data-i18n="arch.l2.title">套件 Package</h3>
-              <p data-i18n="arch.l2.desc">將 Playbook 包裝為使用者友善的執行介面，附帶參數表單與 Page 頁面。</p>
+          <div class="split-half split-half-b">
+            <div class="split-inner reveal">
+              <svg class="mock" viewBox="0 0 160 100" aria-hidden="true"><use href="#mode-web" /></svg>
+              <h3 data-i18n="modes.web.title">傳統網頁模式</h3>
+              <p class="mode-aud" data-i18n="modes.web.aud">適合開發與管理人員</p>
+              <p class="mode-desc" data-i18n="modes.web.desc">上方指揮列搭配麵包屑導覽的標準網頁版面，清單與表單一目瞭然。</p>
+              <ul class="ticks" role="list">
+                <li data-i18n="modes.web.li1">清晰的清單與表單操作</li>
+                <li data-i18n="modes.web.li2">內建 IDE 編輯套件與工作單</li>
+                <li data-i18n="modes.web.li3">適合開發者與系統管理者</li>
+              </ul>
+              <button type="button" class="btn btn-ghost gotoweb" data-i18n="cta.web">進入傳統版</button>
             </div>
-            <div class="arch-layer-icon">📦</div>
-          </div>
-
-          <div class="arch-layer">
-            <div class="arch-layer-num">03</div>
-            <div class="arch-layer-body">
-              <div class="arch-layer-tag" data-i18n="arch.l3.tag">工作流程層</div>
-              <h3>Playbook</h3>
-              <p data-i18n="arch.l3.desc">以 YAML 定義任務邏輯，支援 Nunjucks 模板與多服務並行（concurrency）。</p>
-            </div>
-            <div class="arch-layer-icon">⚡</div>
-          </div>
-
-          <div class="arch-layer">
-            <div class="arch-layer-num">04</div>
-            <div class="arch-layer-body">
-              <div class="arch-layer-tag" data-i18n="arch.l4.tag">基礎設施層</div>
-              <h3 data-i18n="arch.l4.title">Connector 模組</h3>
-              <p data-i18n="arch.l4.desc">橋接平台與運算後端（目前支援 Docker。Kubernetes 與 公有雲則規劃中），同一份 Playbook 切換 Connector 即可跨環境執行。</p>
-            </div>
-            <div class="arch-layer-icon">🔌</div>
           </div>
         </div>
       </section>
 
-      <!-- ============= FEATURES ============= -->
-      <section id="features" class="grid-section alternate-bg">
-        <div class="section-header">
-          <span class="section-tag">Features</span>
-          <h2 class="section-heading" data-i18n="feat.heading">平台特點</h2>
-          <p data-i18n="feat.desc">從容器代理到權限控管，覆蓋日常使用所需</p>
+      <!-- ================= 06 USE CASES — four columns, top rule ================= -->
+      <section id="scenarios" class="section" aria-labelledby="scenarios-title">
+        <div class="container section-grid">
+          <div class="section-side">
+            <p class="side-num">06</p>
+            <p class="side-cap" lang="en">USE CASES</p>
+            <h2 id="scenarios-title" data-i18n="sc.title">應用場景</h2>
+            <p class="side-sum" data-i18n="sc.sum">從研究團隊到企業 IT 部門</p>
+          </div>
+
+          <div class="section-body">
+            <div class="cases">
+              <div class="case reveal">
+                <svg class="glyph case-glyph" aria-hidden="true"><use href="#sc-ai" /></svg>
+                <h3 data-i18n="sc.ai.title">AI / 機器學習團隊</h3>
+                <p data-i18n="sc.ai.desc">集中管理模型訓練與推論服務，Jupyter、TensorBoard 與各類 WebUI 均可於同一桌面操作；GPU 共享池讓多位成員同時使用同一張顯示卡。</p>
+                <p class="case-kw" data-i18n="sc.ai.kw">常見工具：PyTorch、TensorFlow、YOLO、Stable Diffusion</p>
+              </div>
+              <div class="case reveal">
+                <svg class="glyph case-glyph" aria-hidden="true"><use href="#sc-edu" /></svg>
+                <h3 data-i18n="sc.edu.title">教育與研究機構</h3>
+                <p data-i18n="sc.edu.desc">教師以套件設計工作單，學生一鍵執行；專案機制隔離每位使用者的資料與環境，並可設定 GPU 與記憶體上限，避免資源濫用。</p>
+                <p class="case-kw" data-i18n="sc.edu.kw">重點：多人隔離、資源配額、快速上手</p>
+              </div>
+              <div class="case reveal">
+                <svg class="glyph case-glyph" aria-hidden="true"><use href="#sc-corp" /></svg>
+                <h3 data-i18n="sc.corp.title">企業 IT 與 DevOps</h3>
+                <p data-i18n="sc.corp.desc">內部工具可以 app 或小程式的形式部署於桌面；透過專案與套件權限區隔各部門資料；主機 Docker、狀態監控與終端機皆可於平台內統一管理。</p>
+                <p class="case-kw" data-i18n="sc.corp.kw">重點：內部工具、權限區隔、主機管理</p>
+              </div>
+              <div class="case reveal">
+                <svg class="glyph case-glyph" aria-hidden="true"><use href="#sc-media" /></svg>
+                <h3 data-i18n="sc.media.title">遊戲、媒體與其他服務</h3>
+                <p data-i18n="sc.media.desc">遊戲伺服器、影音轉檔、3D 渲染等各類容器工作負載皆可執行，任何 Web 管理介面都能代理為桌面視窗。</p>
+                <p class="case-kw" data-i18n="sc.media.kw">常見用途：Game Server、Transcoding、Rendering</p>
+              </div>
+            </div>
+          </div>
         </div>
+      </section>
 
-        <div class="features-grid">
-          <div class="info-card highlight-card">
-            <div class="card-badge" data-i18n="feat.badge.new">v2.0 新版</div>
-            <div class="card-icon">🌐</div>
-            <h3 data-i18n="feat.proxy.title">Subdomain Proxy 代理</h3>
-            <p data-i18n="feat.proxy.desc">每個容器服務分配獨立子網域，容器內感知自身跑在根路徑，免除v1.0.0版本的 Path Rewrite 衍生的相容性問題。</p>
-            <div class="code-snippet">
-              <span class="code-comment" data-i18n="feat.proxy.comment"># 自動分配格式</span>
-              <br />
-              <span class="code-key">&#123;&#123;JobId&#125;&#125;-jupyter</span>
-              .desk.Versadesk.app
-            </div>
-          </div>
-
-          <div class="info-card">
-            <div class="card-icon">🪟</div>
-            <h3 data-i18n="feat.multiwin.title">桌面多視窗體驗</h3>
-            <p data-i18n="feat.multiwin.desc">每個容器服務以獨立視窗呈現，Jupyter、TensorBoard、File Browser 全在同一個畫面內操作，不再切換分頁。</p>
-            <div class="tag-group">
-              <span>Multi-Window</span>
-              <span>Drag & Drop</span>
-              <span>Workspace</span>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <div class="card-icon">📜</div>
-            <h3 data-i18n="feat.playbook.title">Playbook 工作流程</h3>
-            <p data-i18n="feat.playbook.desc">類 docker-compose 的 YAML 語法，支援 Nunjucks 模板。一份定義跨環境執行，多服務並行。</p>
-            <div class="tag-group">
-              <span>YAML</span>
-              <span>Nunjucks</span>
-              <span>Concurrency</span>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <div class="card-icon">🔐</div>
-            <h3 data-i18n="feat.rbac.title">三層 RBAC 權限</h3>
-            <p data-i18n="feat.rbac.desc">平台、套件、專案三套獨立的 RBAC 系統，從六級平台權限到 Owner/Admin/Executor/Viewer 細緻控管。</p>
-            <div class="tag-group">
-              <span>Platform</span>
-              <span>Package</span>
-              <span>Project</span>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <div class="card-icon">🧩</div>
-            <h3 data-i18n="feat.container.title">Container 通用</h3>
-            <p data-i18n="feat.container.desc">不限於 AI 訓練——AI 推論、資料處理、遊戲伺服器、Web 服務、開發環境，凡 Container 能跑都能上。</p>
-            <div class="tag-group">
-              <span>AI Training</span>
-              <span>Web Service</span>
-              <span>Game Server</span>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <div class="card-icon">📦</div>
-            <h3 data-i18n="feat.package.title">套件 & 參數表單</h3>
-            <p data-i18n="feat.package.desc">把複雜 Playbook 包裝為使用者友善的執行介面，自動產生參數表單，支援 JSON 匯出匯入跨環境部署。</p>
-            <div class="tag-group">
-              <span>Form Schema</span>
-              <span>Import/Export</span>
-            </div>
-          </div>
-
-          <div class="info-card">
-            <div class="card-icon">🎨</div>
-            <h3 data-i18n="feat.page.title">Page 嵌入式頁面</h3>
-            <p data-i18n-html="feat.page.desc">
-              三種 Page 類型（專案 / 結果 / 檔案頁面），搭配
-              <strong>Client API</strong>
-              打造客製化儀表板、即時監控與資料可視化。
+      <!-- ================= 07 ABOUT — full-bleed tinted band ================= -->
+      <section id="about" class="band-about" aria-labelledby="about-title">
+        <div class="container about-grid">
+          <div class="about-main">
+            <p class="about-eyebrow">
+              <span class="about-num">07</span>
+              <span class="side-cap" lang="en">ABOUT</span>
             </p>
-            <div class="tag-group">
-              <span>Project Page</span>
-              <span>Result Page</span>
-              <span>File Page</span>
-            </div>
-          </div>
+            <h2 id="about-title" data-i18n="about.title">關於 VersaDesk</h2>
+            <p class="about-body" data-i18n="about.body">
+              VersaDesk 團隊提供從硬體規劃到軟體整合的容器化運算解決方案，協助企業與開發者在自有設備上快速部署各類容器化應用。
+            </p>
 
-          <div class="info-card">
-            <div class="card-icon">🔗</div>
-            <h3 data-i18n="feat.element.title">Element 模組整合</h3>
-            <p data-i18n="feat.element.desc">把自訂 Web 應用嵌入平台導覽列或桌面，像原生功能一樣呈現，打造「平台內的平台」。搭配 Theme 模組可完整客製化視覺主題與品牌識別。</p>
-            <div class="tag-group">
-              <span>Embed</span>
-              <span>Native UX</span>
-              <span>Theme</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============= MODES ============= -->
-      <section id="modes" class="grid-section">
-        <div class="section-header">
-          <span class="section-tag">UI Modes</span>
-          <h2 class="section-heading" data-i18n="modes.heading">兩種操作模式，自由切換</h2>
-          <p data-i18n="modes.desc">同一平台兩種風格，滿足不同使用者習慣</p>
-        </div>
-
-        <div class="modes-grid">
-          <div class="mode-card">
-            <div class="mode-card-header">
-              <span class="mode-emoji">🖥️</span>
-              <div>
-                <div class="mode-tag">For Everyone</div>
-                <h3 data-i18n="mode.desktop.title">桌面模式</h3>
-              </div>
-            </div>
-            <p data-i18n="mode.desktop.desc">圖示化介面，類作業系統體驗，每個容器服務以獨立視窗呈現，可同時開啟多個 Proxy Page，像本機桌面一樣操作。</p>
-            <ul class="mode-list">
+            <ul class="about-list" role="list">
               <li>
-                <span>✓</span>
-                <span data-i18n="mode.desktop.li1">多視窗並列，無需切換分頁</span>
+                <p class="about-item-head">
+                  <img src="/assets/icons/system.svg" alt="" width="22" height="22" />
+                  <span data-i18n="about.hw.title">硬體架構規劃</span>
+                </p>
+                <p data-i18n="about.hw.desc">網路、伺服器、線路與電力規劃，提供完整的部署建議。</p>
               </li>
               <li>
-                <span>✓</span>
-                <span data-i18n="mode.desktop.li2">類 Windows / macOS 桌面體驗</span>
+                <p class="about-item-head">
+                  <img src="/assets/icons/link.svg" alt="" width="22" height="22" />
+                  <span data-i18n="about.sw.title">軟體架構整合</span>
+                </p>
+                <p data-i18n="about.sw.desc">儲存、網路、叢集建置與 Wildcard DNS / SSL 一次完成設定。</p>
               </li>
               <li>
-                <span>✓</span>
-                <span data-i18n="mode.desktop.li3">適合一般使用者與非技術人員</span>
+                <p class="about-item-head">
+                  <img src="/assets/icons/package-install.svg" alt="" width="22" height="22" />
+                  <span data-i18n="about.disp.title">跨後端派送器</span>
+                </p>
+                <p data-i18n="about.disp.desc">現已支援 Docker，Kubernetes 規劃中；以模組擴充，無需修改平台本身。</p>
               </li>
             </ul>
           </div>
 
-          <div class="mode-card">
-            <div class="mode-card-header">
-              <span class="mode-emoji">⚙️</span>
-              <div>
-                <div class="mode-tag">For Developers</div>
-                <h3 data-i18n="mode.web.title">傳統網頁模式</h3>
-              </div>
-            </div>
-            <p data-i18n="mode.web.desc">側邊欄導覽，標準 Web 應用布局，提供更直覺的列表與表單操作介面，適合開發者與進階使用者。</p>
-            <ul class="mode-list">
-              <li>
-                <span>✓</span>
-                <span data-i18n="mode.web.li1">標準 Web 應用布局</span>
-              </li>
-              <li>
-                <span>✓</span>
-                <span data-i18n="mode.web.li2">清楚的清單與表單操作</span>
-              </li>
-              <li>
-                <span>✓</span>
-                <span data-i18n="mode.web.li3">適合開發者與管理者</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============= SCENARIOS ============= -->
-      <section id="scenarios" class="grid-section alternate-bg">
-        <div class="section-header">
-          <span class="section-tag">Use Cases</span>
-          <h2 class="section-heading" data-i18n="sc.heading">適用場景</h2>
-          <p data-i18n="sc.desc">從研究團隊到企業 IT，Versadesk 都能勝任</p>
-        </div>
-
-        <div class="scenarios-grid">
-          <div class="scenario-card">
-            <div class="scenario-icon">🧠</div>
-            <h3 data-i18n="sc.ai.title">AI / 機器學習團隊</h3>
-            <p data-i18n="sc.ai.desc">統一管理模型訓練與推論服務，Jupyter、TensorBoard、各類 WebUI 全在同一桌面操作。Playbook 一次定義。</p>
-            <div class="scenario-tags">
-              <span>PyTorch</span>
-              <span>TensorFlow</span>
-              <span>YOLO</span>
-              <span>Stable Diffusion</span>
-            </div>
-          </div>
-
-          <div class="scenario-card">
-            <div class="scenario-icon">🎓</div>
-            <h3 data-i18n="sc.edu.title">教育機構 / 研究單位</h3>
-            <p data-i18n="sc.edu.desc">老師定義套件設計playbook，學生一鍵執行或研究生透過playbook設計工作流程加速訓練。每位學生資料集與環境藉由專案完全隔離，可限制 GPU 與記憶體上限，防止資源濫用。</p>
-            <div class="scenario-tags">
-              <span data-i18n="sc.edu.tag1">多人隔離</span>
-              <span data-i18n="sc.edu.tag2">資源管控</span>
-              <span data-i18n="sc.edu.tag3">低門檻</span>
-            </div>
-          </div>
-
-          <div class="scenario-card">
-            <div class="scenario-icon">🏢</div>
-            <h3 data-i18n="sc.corp.title">企業 IT / DevOps</h3>
-            <p data-i18n="sc.corp.desc">自行設計內部Element工具（管理介面、檔案瀏覽器、監控儀表板）。透過專案與套件權限，不同部門互不干擾。Element 模組可嵌入既有業務系統。</p>
-            <div class="scenario-tags">
-              <span data-i18n="sc.corp.tag1">內部工具集</span>
-              <span data-i18n="sc.corp.tag2">權限隔離</span>
-              <span data-i18n="sc.corp.tag3">系統整合</span>
-            </div>
-          </div>
-
-          <div class="scenario-card">
-            <div class="scenario-icon">🎮</div>
-            <h3 data-i18n="sc.game.title">遊戲 / 媒體 / 其他服務</h3>
-            <p data-i18n="sc.game.desc">遊戲伺服器、轉碼任務、3D 渲染——Container 能跑的都能上。Subdomain Proxy 讓任何 Web 管理介面都能透過平台代理。</p>
-            <div class="scenario-tags">
-              <span>Game Server</span>
-              <span>Transcoding</span>
-              <span>Rendering</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============= ABOUT & CONTACT ============= -->
-      <section id="about" class="grid-section alternate-bg">
-        <div class="about-container">
-          <div class="about-text">
-            <span class="section-tag">About</span>
-            <h2 class="section-heading" style="text-align: left" data-i18n="about.heading">關於 Versadesk</h2>
-            <p class="desc" data-i18n="about.desc">Versadesk 團隊致力於提供最完整的容器化雲端運算解決方案。從硬體到軟體的全方位整合，幫助企業與開發者快速部署任何容器化應用。</p>
-            <div class="about-list">
-              <div class="about-item">
-                <h4 data-i18n="about.hw.title">🏗️ 硬體架構規劃</h4>
-                <p data-i18n="about.hw.desc">網路、伺服器、線路及電力規劃，提供完整的部署建議。</p>
-              </div>
-              <div class="about-item">
-                <h4 data-i18n="about.sw.title">💻 軟體架構整合</h4>
-                <p data-i18n="about.sw.desc">儲存系統、網絡架構、叢集建立及 Wildcard DNS / SSL 一次性配置。</p>
-              </div>
-              <div class="about-item">
-                <h4 data-i18n="about.conn.title">🔌 跨後端 Connector</h4>
-                <p data-i18n="about.conn.desc">已支援 Docker，K8s 與公有雲（AWS / GCP / Azure）規劃中。</p>
-              </div>
-            </div>
-          </div>
-
-          <div id="contact" class="contact-box">
-            <div class="contact-header">
-              <span class="contact-pulse"></span>
-              <h3 data-i18n="contact.heading">聯絡我們</h3>
-            </div>
-            <div class="contact-info-item">
-              <span class="contact-icon">✉️</span>
-              <div>
-                <div class="contact-label">Email</div>
-                evanlin820624@gmail.com
-              </div>
-            </div>
-            <div class="contact-info-item">
-              <span class="contact-icon">🕒</span>
-              <div>
-                <div class="contact-label" data-i18n="contact.hours.label">服務時間</div>
-                <span data-i18n="contact.hours.value">週一至週五 09:00 – 18:00</span>
-              </div>
-            </div>
-          </div>
+          <aside class="contact-card">
+            <h3 data-i18n="contact.title">聯絡我們</h3>
+            <dl class="contact-list">
+              <dt>Email</dt>
+              <dd><a href="mailto:evanlin820624@gmail.com">evanlin820624@gmail.com</a></dd>
+              <dt data-i18n="contact.hours.label">服務時間</dt>
+              <dd data-i18n="contact.hours.value">週一至週五 09:00 – 18:00</dd>
+            </dl>
+          </aside>
         </div>
       </section>
     </main>
 
-    <footer class="main-footer">
-      <div class="footer-inner">
+    <footer class="site-footer">
+      <div class="container footer-inner">
         <div class="footer-brand">
-          <img src="./assets/LOGO.png" alt="Versadesk" class="footer-logo" />
-          <span>Versadesk</span>
+          <!-- Decorative: the adjacent <span> already says "VersaDesk Lite". -->
+          <img src="./assets/logo-mark.png" alt="" width="266" height="192" />
+          <span>VersaDesk Lite</span>
         </div>
-        <p>&copy; 2026 Versadesk Team. All rights reserved.</p>
+        <div class="footer-links" role="group" data-i18n-aria="footer.nav.aria" aria-label="頁尾連結">
+          <button type="button" class="link-btn gotodesktop" data-i18n="footer.desktop">桌面版</button>
+          <button type="button" class="link-btn gotoweb" data-i18n="footer.web">傳統版</button>
+        </div>
+        <p class="footer-copy">&copy; 2026 VersaDesk Team. All rights reserved.</p>
       </div>
     </footer>
 

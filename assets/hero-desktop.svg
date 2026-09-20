@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 760 520" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">VersaDesk Lite 桌面示意</title>
+  <desc id="hero-desc">一張深色桌面：終端機正在跑工作單、GPU 監控面板顯示使用率與溫度、代理出來的 Jupyter 服務開在獨立視窗，下方是工作列。</desc>
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#181d25"/><stop offset="1" stop-color="#0c1015"/></linearGradient>
+    <radialGradient id="glow" cx="0.74" cy="0.16" r="0.62"><stop offset="0" stop-color="#34b3a0" stop-opacity="0.30"/><stop offset="1" stop-color="#34b3a0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow2" cx="0.12" cy="0.92" r="0.5"><stop offset="0" stop-color="#e5b454" stop-opacity="0.10"/><stop offset="1" stop-color="#e5b454" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.2" fill="#ffffff" fill-opacity="0.055"/></pattern>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34b3a0" stop-opacity="0.42"/><stop offset="1" stop-color="#34b3a0" stop-opacity="0"/></linearGradient>
+    <linearGradient id="barfill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34b3a0"/><stop offset="1" stop-color="#5fd9c4"/></linearGradient>
+    <clipPath id="screen"><rect x="20" y="20" width="720" height="470" rx="14"/></clipPath>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="136%"><feDropShadow dx="0" dy="10" stdDeviation="11" flood-color="#000000" flood-opacity="0.5"/></filter>
+    <style>
+      text { font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+      .mono, .mono text { font-family: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace; }
+      .win { animation: float 7s ease-in-out infinite; }
+      .w2 { animation-delay: -2.3s; } .w3 { animation-delay: -4.1s; } .w4 { animation-delay: -1.2s; }
+      @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      .cursor { animation: blink 1.1s steps(1) infinite; }
+      @keyframes blink { 50% { opacity: 0; } }
+      .line { stroke-dasharray: 460; stroke-dashoffset: 460; animation: draw 2.6s ease-out 0.5s forwards; }
+      @keyframes draw { to { stroke-dashoffset: 0; } }
+      .bar { transform-box: fill-box; transform-origin: left center; animation: grow 1.6s ease-out 0.7s both; }
+      @keyframes grow { from { transform: scaleX(0); } }
+      @media (prefers-reduced-motion: reduce) {
+        .win, .cursor, .bar { animation: none; }
+        .line { animation: none; stroke-dashoffset: 0; }
+      }
+    </style>
+  </defs>
+
+  <!-- the desktop -->
+  <g clip-path="url(#screen)">
+    <rect x="20" y="20" width="720" height="470" rx="14" fill="url(#ground)"/>
+    <rect x="20" y="20" width="720" height="470" fill="url(#dots)"/>
+    <rect x="20" y="20" width="720" height="470" fill="url(#glow)"/>
+    <rect x="20" y="20" width="720" height="470" fill="url(#glow2)"/>
+
+    <!-- host-status widget (pinned to the desktop) -->
+    <g transform="translate(44 44)"><g class="win w4">
+      <rect width="190" height="98" rx="10" fill="#1a1e25" fill-opacity="0.92" stroke="#ffffff" stroke-opacity="0.10"/>
+      <text x="12" y="21" font-size="11" font-weight="600" fill="#c9d1da">主機-狀態</text>
+      <circle cx="176" cy="17" r="3.5" fill="#4cc38a"/>
+      <text x="12" y="44" font-size="10.5" fill="#98a2ae">CPU</text>
+      <rect x="46" y="37" width="104" height="6" rx="3" fill="#ffffff" fill-opacity="0.08"/>
+      <rect class="bar" x="46" y="37" width="35" height="6" rx="3" fill="url(#barfill)"/>
+      <text x="158" y="44" font-size="10.5" fill="#e8ecf1" class="mono">34%</text>
+      <text x="12" y="65" font-size="10.5" fill="#98a2ae">RAM</text>
+      <rect x="46" y="58" width="104" height="6" rx="3" fill="#ffffff" fill-opacity="0.08"/>
+      <rect class="bar" x="46" y="58" width="54" height="6" rx="3" fill="#e5b454"/>
+      <text x="158" y="65" font-size="10.5" fill="#e8ecf1" class="mono">52%</text>
+      <text x="12" y="86" font-size="10.5" fill="#98a2ae">溫度</text>
+      <rect x="46" y="79" width="104" height="6" rx="3" fill="#ffffff" fill-opacity="0.08"/>
+      <rect class="bar" x="46" y="79" width="50" height="6" rx="3" fill="url(#barfill)"/>
+      <text x="158" y="86" font-size="10.5" fill="#e8ecf1" class="mono">48°C</text>
+    </g></g>
+
+    <!-- proxied jupyter window -->
+    <g transform="translate(244 44)"><g class="win w2" filter="url(#shadow)">
+      <rect width="352" height="226" rx="9" fill="#1a1e25" stroke="#ffffff" stroke-opacity="0.11"/>
+      <path d="M0 9 a9 9 0 0 1 9 -9 h334 a9 9 0 0 1 9 9 v17 h-352 z" fill="#232933"/>
+      <circle cx="14" cy="13" r="3.5" fill="#34b3a0"/><circle cx="26" cy="13" r="3.5" fill="#e5b454"/><circle cx="38" cy="13" r="3.5" fill="#e5726a"/>
+      <text x="52" y="17" font-size="11" fill="#c9d1da">jupyter</text>
+      <rect x="104" y="5" width="172" height="16" rx="8" fill="#34b3a0" fill-opacity="0.14" stroke="#34b3a0" stroke-opacity="0.45"/>
+      <text x="112" y="16.5" font-size="9.5" fill="#bff0e6" class="mono">r7f3-jupyter.desk.local</text>
+      <rect x="16" y="40" width="320" height="34" rx="5" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.06"/>
+      <text x="24" y="61" font-size="10" fill="#98a2ae" class="mono">In [3]:</text>
+      <rect x="78" y="49" width="176" height="6" rx="3" fill="#c9d1da" fill-opacity="0.35"/>
+      <rect x="78" y="60" width="118" height="6" rx="3" fill="#c9d1da" fill-opacity="0.22"/>
+      <rect x="16" y="84" width="320" height="124" rx="5" fill="#0f1318" stroke="#ffffff" stroke-opacity="0.06"/>
+      <text x="26" y="101" font-size="9.5" fill="#6b7684" class="mono">accuracy / epoch</text>
+      <line x1="30" y1="194" x2="322" y2="194" stroke="#ffffff" stroke-opacity="0.12"/>
+      <rect x="46"  y="164" width="30" height="30" rx="3" fill="#34b3a0" fill-opacity="0.45"/>
+      <rect x="92"  y="146" width="30" height="48" rx="3" fill="#34b3a0" fill-opacity="0.55"/>
+      <rect x="138" y="134" width="30" height="60" rx="3" fill="#34b3a0" fill-opacity="0.65"/>
+      <rect x="184" y="140" width="30" height="54" rx="3" fill="#34b3a0" fill-opacity="0.75"/>
+      <rect x="230" y="122" width="30" height="72" rx="3" fill="#34b3a0" fill-opacity="0.85"/>
+      <rect x="276" y="110" width="30" height="84" rx="3" fill="#5fd9c4"/>
+      <text x="288" y="104" font-size="9.5" fill="#bff0e6" class="mono">0.93</text>
+    </g></g>
+
+    <!-- terminal window -->
+    <g transform="translate(44 170)"><g class="win" filter="url(#shadow)">
+      <rect width="356" height="250" rx="9" fill="#0c0f12" stroke="#ffffff" stroke-opacity="0.11"/>
+      <path d="M0 9 a9 9 0 0 1 9 -9 h338 a9 9 0 0 1 9 9 v17 h-356 z" fill="#232933"/>
+      <circle cx="14" cy="13" r="3.5" fill="#34b3a0"/><circle cx="26" cy="13" r="3.5" fill="#e5b454"/><circle cx="38" cy="13" r="3.5" fill="#e5726a"/>
+      <text x="52" y="17" font-size="11" fill="#c9d1da">終端機 — host</text>
+      <g class="mono" font-size="11.5">
+        <text x="16" y="50" fill="#e8ecf1">$ vd run train.yaml --project demo</text>
+        <text x="16" y="72" fill="#7ce38b">▸ 1/3 pull   nvidia/cuda:12.4-runtime</text>
+        <text x="300" y="72" fill="#4cc38a">done</text>
+        <text x="16" y="94" fill="#7ce38b">▸ 2/3 train  epoch 7/10</text>
+        <rect x="180" y="86" width="120" height="8" rx="4" fill="#ffffff" fill-opacity="0.10"/>
+        <rect class="bar" x="180" y="86" width="86" height="8" rx="4" fill="url(#barfill)"/>
+        <text x="308" y="94" fill="#bff0e6">72%</text>
+        <text x="16" y="116" fill="#7ce38b">▸ 3/3 serve  http://r7f3-jupyter.desk.local</text>
+        <text x="16" y="138" fill="#4d6353">  GPU 0 · RTX 3080 · 7.2 / 10 GB · MPS shared</text>
+        <text x="16" y="160" fill="#4d6353">  usage → project demo · 00:41:12</text>
+        <text x="16" y="186" fill="#e8ecf1">$</text>
+        <rect class="cursor" x="28" y="176" width="7" height="13" fill="#7ce38b"/>
+      </g>
+    </g></g>
+
+    <!-- GPU monitor window -->
+    <g transform="translate(430 150)"><g class="win w3" filter="url(#shadow)">
+      <rect width="290" height="196" rx="9" fill="#1a1e25" stroke="#ffffff" stroke-opacity="0.11"/>
+      <path d="M0 9 a9 9 0 0 1 9 -9 h272 a9 9 0 0 1 9 9 v17 h-290 z" fill="#232933"/>
+      <circle cx="14" cy="13" r="3.5" fill="#34b3a0"/><circle cx="26" cy="13" r="3.5" fill="#e5b454"/><circle cx="38" cy="13" r="3.5" fill="#e5726a"/>
+      <text x="52" y="17" font-size="11" fill="#c9d1da">GPU 監控 · RTX 3080</text>
+      <g transform="translate(14 40)">
+        <rect width="262" height="90" rx="5" fill="#0f1318" stroke="#ffffff" stroke-opacity="0.06"/>
+        <line x1="0" y1="30" x2="262" y2="30" stroke="#ffffff" stroke-opacity="0.05"/>
+        <line x1="0" y1="60" x2="262" y2="60" stroke="#ffffff" stroke-opacity="0.05"/>
+        <path d="M6 72 C 26 66, 34 44, 52 50 S 84 22, 108 34 S 148 60, 170 44 S 206 16, 226 24 S 250 40, 256 34 L256 88 L6 88 Z" fill="url(#area)"/>
+        <path class="line" d="M6 72 C 26 66, 34 44, 52 50 S 84 22, 108 34 S 148 60, 170 44 S 206 16, 226 24 S 250 40, 256 34" fill="none" stroke="#5fd9c4" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="256" cy="34" r="3" fill="#5fd9c4"/>
+        <text x="8" y="14" font-size="9" fill="#6b7684" class="mono">util %</text>
+      </g>
+      <g transform="translate(14 148)">
+        <text x="0" y="12" font-size="9.5" fill="#98a2ae">使用率</text>
+        <text x="0" y="34" font-size="16" font-weight="700" fill="#5fd9c4" class="mono">61%</text>
+        <text x="92" y="12" font-size="9.5" fill="#98a2ae">溫度</text>
+        <text x="92" y="34" font-size="16" font-weight="700" fill="#e5b454" class="mono">58°C</text>
+        <text x="176" y="12" font-size="9.5" fill="#98a2ae">記憶體</text>
+        <text x="176" y="34" font-size="13" font-weight="700" fill="#e8ecf1" class="mono">7.2 / 10 GB</text>
+      </g>
+    </g></g>
+
+    <!-- taskbar -->
+    <rect x="20" y="452" width="720" height="38" fill="#161a20" fill-opacity="0.94"/>
+    <line x1="20" y1="452.5" x2="740" y2="452.5" stroke="#ffffff" stroke-opacity="0.09"/>
+    <image href="data:image/png;base64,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" x="34" y="461" width="28" height="20" preserveAspectRatio="xMidYMid meet"/>
+    <text x="68" y="476" font-size="12.5" font-weight="700" fill="#e8ecf1">VersaDesk</text>
+    <rect x="150" y="459" width="76" height="24" rx="5" fill="#ffffff" fill-opacity="0.07"/>
+    <text x="162" y="475" font-size="11" fill="#c9d1da">終端機</text>
+    <rect x="234" y="459" width="92" height="24" rx="5" fill="#34b3a0" fill-opacity="0.16" stroke="#34b3a0" stroke-opacity="0.5"/>
+    <text x="246" y="475" font-size="11" fill="#bff0e6">GPU 監控</text>
+    <rect x="334" y="459" width="108" height="24" rx="5" fill="#ffffff" fill-opacity="0.07"/>
+    <text x="346" y="475" font-size="11" fill="#c9d1da">jupyter · r7f3</text>
+    <circle cx="640" cy="471" r="4" fill="#4cc38a"/>
+    <text x="650" y="475" font-size="11" fill="#98a2ae">GPU ×1</text>
+    <text x="726" y="475" font-size="11" fill="#c9d1da" text-anchor="end" class="mono">09:41</text>
+  </g>
+
+  <!-- the frame edge -->
+  <rect x="20" y="20" width="720" height="470" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.12"/>
+</svg>
